@@ -47,8 +47,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def chat(req: ChatRequest):
         graph = app.state.graph
         try:
-            out = await asyncio.wait_for(graph.ainvoke({"messages": [HumanMessage(req.message)]}, cfg(req.thread_id)),
-                                         timeout=settings.request_timeout_s)
+            run = graph.ainvoke({"messages": [HumanMessage(req.message)]}, cfg(req.thread_id))
+            out = await asyncio.wait_for(run, timeout=settings.request_timeout_s)
         except asyncio.TimeoutError:
             raise HTTPException(504, "graph run timed out")
         return ChatResponse(thread_id=req.thread_id, reply=out["messages"][-1].content)

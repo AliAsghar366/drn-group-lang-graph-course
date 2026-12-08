@@ -29,6 +29,7 @@ def build(n):
             if "[" in name: name, r_ = name.rstrip("]").split("["); a_, b_ = r_.split(":"); rng = (int(a_ or 0), int(b_) if b_ else None)
             path = labdir / "labs" / f; src = snippet(path, name)
             if rng: src = "\n".join(src.split("\n")[rng[0]:rng[1]])
+            import textwrap; src = textwrap.dedent(src)
             import re
             lines = src.split("\n"); mx = max(len(l) for l in lines)
             if mx > 84 and not sl["size"]:   # drop trailing comments on code lines; the annotation cards carry that meaning
