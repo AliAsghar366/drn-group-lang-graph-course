@@ -1,0 +1,18 @@
+  ✓ recall
+  … planning
+  ✓ plan
+  … searching wikipedia
+  … searching arxiv
+  … searching crossref
+  ✓ retrieve
+  ✓ retrieve
+  ✓ retrieve
+  ✓ collect
+  ✓ insufficient
+
+status: insufficient_evidence
+
+# Research report: What is LangGraph and how do agents use it?
+
+Insufficient evidence was retrieved. No analysis was produced.
+Source problems: ['wikipedia: FixtureMissing', 'arxiv: FixtureMissing', 'crossref: FixtureMissing']

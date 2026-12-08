@@ -35,8 +35,12 @@ def build_graph(checkpointer=None, store=None, search_fn=None, planner_model=Non
             p = agents.Plan(queries=agents.plan_queries(state["question"]), sources=list(retrieval.SOURCES)); note = "planner: invalid output -> default plan"
         return {"plan": p.model_dump(), "trail": [f"{note}: {len(p.queries)} query x {len(p.sources)} sources"]}
 
+    # --8<-- [start:fanout]
     def fan_out(state: State) -> list[Send]:                                     # parallel retrieval via Send (Day 2)
-        return [Send("retrieve", {"source": s, "query": q}) for s in state["plan"]["sources"] for q in state["plan"]["queries"]]
+        plan = state["plan"]
+        return [Send("retrieve", {"source": s, "query": q})
+                for s in plan["sources"] for q in plan["queries"]]
+    # --8<-- [end:fanout]
 
     def retrieve(job: dict) -> dict:                                             # tool execution + error isolation (Day 2/4)
         emit(status=f"searching {job['source']}")
@@ -56,12 +60,16 @@ def build_graph(checkpointer=None, store=None, search_fn=None, planner_model=Non
         flagged = sum(e["suspicious"] for e in out)
         return {"evidence": out, "trail": [f"collect: {len(out)} unique evidence items, {flagged} flagged as suspicious"]}
 
+    # --8<-- [start:route]
     def after_collect(state: State) -> Literal["analyse", "insufficient"]:
         return "analyse" if any(not e["suspicious"] for e in state["evidence"]) else "insufficient"
+    # --8<-- [end:route]
 
+    # --8<-- [start:insufficient]
     def insufficient(state: State) -> dict:                                      # honest failure beats a hallucinated report
         msg = f"# Research report: {state['question']}\n\nInsufficient evidence was retrieved. No analysis was produced.\nSource problems: {state['errors'] or 'none'}"
         return {"report": msg, "final": msg, "status": "insufficient_evidence", "trail": ["insufficient evidence -> stopped"]}
+    # --8<-- [end:insufficient]
 
     def analyse(state: State) -> dict:
         emit(status="analysing")
@@ -85,16 +93,24 @@ def build_graph(checkpointer=None, store=None, search_fn=None, planner_model=Non
         verdict = agents.qa_check(state["verified"])
         return {"qa": verdict, "trail": [f"qa: {verdict}"]}
 
+    # --8<-- [start:loop]
     def after_qa(state: State) -> Literal["analyse", "draft"]:                   # loop with termination (Day 2)
-        return "analyse" if state["qa"].startswith("REVISE") and state["revisions"] <= MAX_REVISIONS else "draft"
+        want_revision = state["qa"].startswith("REVISE")
+        return "analyse" if want_revision and state["revisions"] <= MAX_REVISIONS else "draft"
+    # --8<-- [end:loop]
 
     def draft(state: State) -> dict:
         return {"report": render_report(state), "trail": ["draft: report rendered (evidence and analysis kept separate)"]}
 
+    # --8<-- [start:approval]
     def approval(state: State) -> Command[Literal["finalize", "rejected"]]:      # human-in-the-loop (Day 3)
-        decision = interrupt({"report_preview": state["report"][:1500], "qa": state["qa"]})
+        decision = interrupt({"report_preview": state["report"][:1500],
+                              "qa": state["qa"]})
         ok = decision if isinstance(decision, bool) else bool(decision.get("approved"))
-        return Command(update={"trail": [f"human: {'approved' if ok else 'rejected'}"]}, goto="finalize" if ok else "rejected")
+        label = "approved" if ok else "rejected"
+        return Command(update={"trail": [f"human: {label}"]},
+                       goto="finalize" if ok else "rejected")
+    # --8<-- [end:approval]
 
     def finalize(state: State, *, store: BaseStore) -> dict:
         if store:

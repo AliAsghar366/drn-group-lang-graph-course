@@ -1,0 +1,4 @@
+q1  PASS  evidence=6 coverage=1.0 grounded=1.0 sources=3 qa=ok
+q2  PASS  evidence=6 coverage=1.0 grounded=1.0 sources=3 qa=ok
+q3  PASS  evidence=6 coverage=1.0 grounded=1.0 sources=3 qa=ok
+score 1.00 vs baseline 1.00 -> PASS

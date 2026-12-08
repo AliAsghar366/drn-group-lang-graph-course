@@ -1,0 +1,26 @@
+  ✓ recall
+  … planning
+  ✓ plan
+  … searching wikipedia
+  … searching arxiv
+  … searching crossref
+  ✓ retrieve
+  ✓ retrieve
+  ✓ retrieve
+  ✓ collect
+  … analysing
+  ✓ analyse
+  ✓ verify
+  ✓ qa
+  … analysing
+  ✓ analyse
+  ✓ verify
+  ✓ qa
+  ✓ draft
+  ✓ __interrupt__
+  ✓ approval
+  ✓ rejected
+
+status: rejected
+
+Report rejected by the human reviewer; nothing was published.

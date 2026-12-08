@@ -65,16 +65,18 @@ FETCHERS = {"wikipedia": _wikipedia, "arxiv": _arxiv, "crossref": _crossref}
 
 # --8<-- [start:search]
 def search(source: str, query: str, mode: str | None = None) -> list[dict]:
-    """Return Evidence dicts for (source, query). Raises on failure — the graph isolates that failure per source."""
+    """Evidence dicts for (source, query). Raises on failure; the graph isolates it."""
     mode = mode or os.getenv("RESEARCH_SOURCES_MODE", "fixtures")
     path = FIXTURES / _key(source, query)
     if mode == "live":
         items = FETCHERS[source](query)
         stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     else:
-        if not path.exists(): raise FixtureMissing(f"no recording for {source}:{query!r}")
-        rec = json.loads(path.read_text()); items, stamp = rec["items"], rec["retrieved_at"]
-    return [{**it, "retrieved_at": stamp, "origin": "retrieved"} for it in items]     # origin marks provenance
+        if not path.exists():
+            raise FixtureMissing(f"no recording for {source}:{query!r}")
+        rec = json.loads(path.read_text())
+        items, stamp = rec["items"], rec["retrieved_at"]
+    return [{**it, "retrieved_at": stamp, "origin": "retrieved"} for it in items]  # provenance
 # --8<-- [end:search]
 
 def record(source: str, query: str) -> int:

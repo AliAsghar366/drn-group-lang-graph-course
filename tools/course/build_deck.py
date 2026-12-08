@@ -27,7 +27,7 @@ def build(n):
         elif k == "code":
             f, name = sl["ref"].split(":", 1); rng = None
             if "[" in name: name, r_ = name.rstrip("]").split("["); a_, b_ = r_.split(":"); rng = (int(a_ or 0), int(b_) if b_ else None)
-            path = labdir / "labs" / f; src = snippet(path, name)
+            path = next(c for c in (labdir / "labs" / f, labdir / f, labdir / "research_system" / f) if c.exists()); src = snippet(path, name); rel = path.relative_to(labdir.parent)
             if rng: src = "\n".join(src.split("\n")[rng[0]:rng[1]])
             import textwrap; src = textwrap.dedent(src)
             import re
@@ -38,7 +38,7 @@ def build(n):
             if not sl["size"] and size < 14:
                 wide = True; size = min(20, int(3.5 * 72 / len(lines) / 1.55), int(11.1 * 72 / (mx * 0.63)))
             if size < 12: deck.warnings.append(f"slide {i}: code font {size}pt too small ({len(lines)} lines, max {max(len(l) for l in lines)} cols) {sl['ref']}")
-            deck.code_slide(sl["tag"], sl["title"], src, f"{D['dir']}/labs/{f}", sl["hl"], [(t, col(c)) for t, c in sl["ann"]], notes, size=size, tagcolor=col(sl["color"]), wide=wide)
+            deck.code_slide(sl["tag"], sl["title"], src, str(rel), sl["hl"], [(t, col(c)) for t, c in sl["ann"]], notes, size=size, tagcolor=col(sl["color"]), wide=wide)
         elif k == "out":
             txt = (labdir / "expected_output" / sl["outfile"]).read_text().rstrip("\n").split("\n")
             if sl["lines"]: a, b = sl["lines"]; txt = txt[a:b]

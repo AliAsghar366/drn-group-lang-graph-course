@@ -1,0 +1,62 @@
+  ✓ recall
+  … planning
+  ✓ plan
+  … searching wikipedia
+  ✓ retrieve
+  … searching arxiv
+  … searching crossref
+  ✓ retrieve
+  ✓ retrieve
+  ✓ collect
+  … analysing
+  ✓ analyse
+  ✓ verify
+  ✓ qa
+  … analysing
+  ✓ analyse
+  ✓ verify
+  ✓ qa
+  ✓ draft
+  ✓ __interrupt__
+  ✓ approval
+  ✓ finalize
+
+status: approved
+
+# Research report: What is retrieval-augmented generation?
+
+> QA status: **APPROVE**  ·  revisions: 2
+
+## 1. Retrieved evidence (verbatim from sources)
+
+- **[e1]** EVOR: Evolving Retrieval for Code Generation — *arxiv* — <http://arxiv.org/abs/2402.12317v2> (retrieved 2026-12-08T20:58:31Z)
+  > Recently the retrieval-augmented generation (RAG) has been successfully applied in code generation. However, existing pipelines for retrieval-augmented code generation (RACG) employ static knowledge bases with a single source, limiting the adaptation capabilities of Large Language Models (LLMs) to d…
+- **[e2]** AR-RAG: Autoregressive Retrieval Augmentation for Image Generation — *arxiv* — <http://arxiv.org/abs/2506.06962v3> (retrieved 2026-12-08T20:58:31Z)
+  > We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively incorporating knearest neighbor retrievals at the patch level. Unlike prior methods that perform a single, static retrieval before generation and condition the entire gene…
+- **[e3]** Retrieval‐Augmented Generation — *crossref* — <https://doi.org/10.1002/9781394374717.ch03> (retrieved 2026-12-08T20:58:31Z)
+  > Retrieval‐Augmented Generation (Advanced Retrieval‐Augmented Generation, 2026)
+- **[e4]** Master Retrieval-Augmented Generation (RAG) Systems — *crossref* — <https://doi.org/10.5040/9781350865778> (retrieved 2026-12-08T20:58:31Z)
+  > Master Retrieval-Augmented Generation (RAG) Systems (Master Retrieval-Augmented Generation (RAG) Systems, 2024)
+- **[e5]** Knowledge cutoff — *wikipedia* — <https://en.wikipedia.org/wiki/Knowledge_cutoff> (retrieved 2026-12-08T20:59:01Z)
+  > In machine learning, a knowledge cutoff is the point in time beyond which a large language model has not been trained on new data. Since large language models are pretrained, any model's knowledge is fixed at what it was trained on before deployment; information about events after this date is absen…
+- **[e6]** Retrieval-augmented generation — *wikipedia* — <https://en.wikipedia.org/wiki/Retrieval-augmented_generation> (retrieved 2026-12-08T20:59:01Z)
+  > Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries. These documents supplement information from …
+
+## 2. Model-generated analysis (NOT evidence — each claim cites evidence ids)
+
+- EVOR: Evolving Retrieval for Code Generation: Recently the retrieval-augmented generation (RAG) has been successfully applied in code generation. [e1]  _(✔ grounded, overlap 1.0)_
+- AR-RAG: Autoregressive Retrieval Augmentation for Image Generation: We introduce Autoregressive Retrieval Augmentation (AR-RAG), a novel paradigm that enhances image generation by autoregressively… [e2]  _(✔ grounded, overlap 1.0)_
+- Retrieval‐Augmented Generation: Retrieval‐Augmented Generation (Advanced Retrieval‐Augmented Generation, 2026) [e3]  _(✔ grounded, overlap 1.0)_
+- Master Retrieval-Augmented Generation (RAG) Systems: Master Retrieval-Augmented Generation (RAG) Systems (Master Retrieval-Augmented Generation (RAG) Systems, 2024) [e4]  _(✔ grounded, overlap 1.0)_
+- Knowledge cutoff: In machine learning, a knowledge cutoff is the point in time beyond which a large language model has not been trained on new data. [e5]  _(✔ grounded, overlap 1.0)_
+- Retrieval-augmented generation: Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. [e6]  _(✔ grounded, overlap 1.0)_
+
+## 3. Quality assurance
+
+- APPROVE
+
+## 4. Excluded sources
+
+- none
+
+_Approved by a human reviewer._
