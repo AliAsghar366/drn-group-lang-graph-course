@@ -15,8 +15,9 @@ def _edge_point(cx, cy, w, h, tx, ty):
 def flow(name, nodes, edges, W=1500, H=720, title=None, groups=(), notes=()):
     """nodes: {id: (x%, y%, label, kind, sub?, w?)}  edges: [(a, b, kind?, label?, curve?)]  groups: [(x%,y%,w%,h%,title,kind)]
     notes: [(x%, y%, text, kind)] free text"""
+    if W == 1500: W, H = 1100, int(H * 0.9)   # tighter canvas => larger type on the slide
     s = header(W, H) + grid(W, H, 48, 0.04)
-    if title: s += text(W / 2, 52, title, 30, WHITE, weight=800)
+    if title: s += text(W / 2, 52, title, 28, WHITE, weight=800)
     for gx, gy, gw, gh, gt, gk in groups:
         s += panel(gx / 100 * W, gy / 100 * H, gw / 100 * W, gh / 100 * H, gt, gk)
     geo = {}

@@ -72,7 +72,8 @@ class Deck:
     def _chrome(self, s, tag, title, tagcolor=CYAN):
         self.rect(s, 0.6, 0.52, 0.08, 0.62, fill=tagcolor, radius=0.5)
         self.text(s, 0.82, 0.45, 9, 0.3, tag.upper(), size=12, color=tagcolor, bold=True)
-        self.text(s, 0.82, 0.72, 11.8, 0.6, title, size=30, bold=True)
+        n = len(title); sz = 30 if n <= 44 else 26 if n <= 52 else 23 if n <= 60 else 20
+        self.text(s, 0.82, 0.72, 11.8, 0.6, title, size=sz, bold=True)
 
     def _footer(self, s):
         n = len(self.slides)
@@ -97,7 +98,7 @@ class Deck:
         self.picture(s, hero, 0, 0, w=SLIDE_W, h=SLIDE_H)
         self.rect(s, 0.8, 1.55, 0.1, 3.1, fill=CYAN, radius=0.5)
         self.text(s, 1.15, 1.5, 7, 0.4, kicker.upper(), size=16, color=CYAN, bold=True)
-        self.text(s, 1.15, 1.95, 7.2, 1.3, title, size=60, bold=True)
+        self.text(s, 1.15, 1.95, 7.2, 2.1, title, size=60, bold=True)
         self.text(s, 1.15, 4.15, 6.6, 1.3, subtitle, size=22, color=MUTED)
         self.text(s, 1.15, 6.5, 7, 0.4, meta, size=14, color=MUTED)
         return self.done(s, notes, footer=False)
@@ -111,11 +112,11 @@ class Deck:
         if caption: self.text(s, 0.82, top + h + 0.22, 11.7, 0.5, caption, size=17, color=MUTED, align="c")
         return self.done(s, notes)
 
-    def code_slide(self, tag, title, code, source, highlight=None, annotations=None, notes=None, size=20, tagcolor=CYAN, lh=None):
+    def code_slide(self, tag, title, code, source, highlight=None, annotations=None, notes=None, size=20, tagcolor=CYAN, lh=None, wide=False):
         """code: str. highlight: list of 0-based line idx to emphasise (others dim). annotations: list[(text, color)]."""
         s = self._blank(); self._chrome(s, tag, title, tagcolor)
         lines = code.rstrip("\n").split("\n"); lh = lh or size * 1.55
-        top = 1.62; px, pw = 0.6, 7.75; ph = max(len(lines) * lh / 72 + 0.7, 2.2)
+        top = 1.62; px, pw = 0.6, (12.13 if wide else 7.75); ph = max(len(lines) * lh / 72 + 0.7, 2.2)
         self.rect(s, px, top, pw, ph, fill=CODE_BG, line=NAVY_3, radius=0.025)
         for i, c in enumerate(("FF5F56", "FFBD2E", "27C93F")):
             o = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(px + 0.22 + i * 0.26), Inches(top + 0.17), Inches(0.14), Inches(0.14))
@@ -146,8 +147,17 @@ class Deck:
             paras.append([(t, {"color": blend(c, CODE_BG, 0.38) if dim else c}) for t, c in runs] or [(" ", {})])
         self.text(s, px + 0.75, cy, pw - 0.95, len(lines) * lh / 72, paras, size=size, font=FONT_CODE, spacing=lh)
         # annotation cards
+        anns = annotations or []
+        if wide and anns:
+            gap = 0.2; aw = (12.13 - gap * (len(anns) - 1)) / len(anns); ay = top + ph + 0.22; h = 0.3 + 0.27 * (max(len(t) for t, _ in anns) // max(int(aw * 7.2), 20) + 1)
+            for i, (text, col) in enumerate(anns):
+                ax = 0.6 + i * (aw + gap)
+                self.rect(s, ax, ay, aw, h, fill=NAVY_2, line=col, radius=0.08, lw=1.5); self.rect(s, ax, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
+                self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=14, color=WHITE)
+            if ay + h > 6.95: self.warnings.append(f"slide {len(self.slides)}: wide code + notes run to y={ay+h:.2f}in")
+            return self.done(s, notes)
         ax, aw = 8.65, 4.08; ay = top
-        for text, col in (annotations or []):
+        for text, col in anns:
             h = 0.28 + 0.27 * (len(text) // 34 + 1)
             self.rect(s, ax, ay, aw, h, fill=NAVY_2, line=col, radius=0.08, lw=1.5)
             self.rect(s, ax, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
@@ -182,7 +192,15 @@ class Deck:
             self.picture(s, img, 12.73 - w, 1.55, w=w, h=h)
             bw = 5.35
         else: bw = 12.13
-        y = 1.65; size = 22 if img else 24; gap = 0.2
+        import math
+        def _layout(size):
+            y = 1.65; hs = []
+            for b in bullets:
+                t = b if isinstance(b, str) else b[0]; lines = max(1, math.ceil(len(t) * size * 0.55 / 72 / (bw - 0.55))); hs.append(lines * size * 1.25 / 72 + 0.3)
+            return hs, 1.65 + sum(hs) + 0.2 * len(hs)
+        size = 24 if not img else 22
+        while _layout(size)[1] > 6.9 and size > 15: size -= 1
+        y = 1.65; gap = 0.2
         for b in bullets:
             t, col = (b, CYAN) if isinstance(b, str) else b
             import math
@@ -215,7 +233,7 @@ class Deck:
             self.rect(s, 0.6, y, 12.13, h, fill=NAVY_2, line=NAVY_3, radius=0.06)
             self.rect(s, 0.8, y + 0.2, 0.55, 0.55, fill=AMBER, radius=0.5); self.text(s, 0.8, y + 0.2, 0.55, 0.55, str(i), size=20, color=NAVY, bold=True, align="c", anchor="m")
             self.text(s, 1.6, y + 0.14, 10.9, 0.75, q, size=19, bold=True)
-            self.text(s, 1.6, y + 0.12 + (0.62 if len(q) < 95 else 0.95), 10.9, h - 0.8, "     ".join(f"{'ABCD'[j]}) {o}" for j, o in enumerate(opts)), size=15.5, color=MUTED)
+            self.text(s, 1.6, y + 0.12 + (0.62 if len(q) < 95 else 0.95), 10.9, h - 0.7, "     ".join(f"{'ABCD'[j]}) {o}" for j, o in enumerate(opts)), size=15.5, color=MUTED)
             y += h + 0.14
         return self.done(s, notes)
 
