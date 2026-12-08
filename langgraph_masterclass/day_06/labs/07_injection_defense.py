@@ -3,7 +3,7 @@ import re
 
 # --8<-- [start:untrusted]
 def wrap_untrusted(text: str) -> str:
-    """Trust boundary: retrieved/user content is DATA. Label it so prompts and logs never confuse it with instructions."""
+    """Trust boundary: retrieved/user content is DATA, never instructions."""
     return f"<untrusted_document>\n{text}\n</untrusted_document>"
 # --8<-- [end:untrusted]
 

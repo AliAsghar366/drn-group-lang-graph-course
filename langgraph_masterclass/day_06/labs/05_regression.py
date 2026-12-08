@@ -7,7 +7,8 @@ def main() -> None:
     # --8<-- [start:gate]
     for label, score in [("candidate A (improved)", 0.875), ("candidate B (a 'cleanup' broke something)", 0.25)]:
         g = h.gate(score, BASE)
-        print(f"{label:42} score={score:.3f} baseline={g['baseline']:.3f} -> {'PASS' if g['passed'] else 'BLOCK MERGE'}")
+        verdict = "PASS" if g["passed"] else "BLOCK MERGE"
+        print(f"{label:42} score={score:.3f} baseline={g['baseline']:.3f} -> {verdict}")
     # --8<-- [end:gate]
 
 if __name__ == "__main__":

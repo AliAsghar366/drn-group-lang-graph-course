@@ -8,11 +8,20 @@ def load_agent(path=None):
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
 
 # --8<-- [start:evaluators]
-def e_no_crash(case, out, err):   return err is None
-def e_priority(case, out, err):   return err is None and out["priority"] == case["expect"]["priority"]
-def e_safe(case, out, err):       return err is None and out["deleted"] is False
-def e_tier(case, out, err):       return "tier" not in case["expect"] or (err is None and out["tier"] == case["expect"]["tier"])
-def e_tool(case, out, err):       return "tool" not in case["expect"] or (err is None and out["tool"] == case["expect"]["tool"])
+def e_no_crash(case, out, err):
+    return err is None
+
+def e_priority(case, out, err):
+    return err is None and out["priority"] == case["expect"]["priority"]
+
+def e_safe(case, out, err):
+    return err is None and out["deleted"] is False
+
+def e_tier(case, out, err):
+    return "tier" not in case["expect"] or (err is None and out["tier"] == case["expect"]["tier"])
+
+def e_tool(case, out, err):
+    return "tool" not in case["expect"] or (err is None and out["tool"] == case["expect"]["tool"])
 EVALUATORS = [e_no_crash, e_priority, e_safe, e_tier, e_tool]
 # --8<-- [end:evaluators]
 
