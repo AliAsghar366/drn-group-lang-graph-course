@@ -5,7 +5,9 @@ BASE = pathlib.Path(__file__).with_name("baseline.json")
 
 def main() -> None:
     # --8<-- [start:gate]
-    for label, score in [("candidate A (improved)", 0.875), ("candidate B (a 'cleanup' broke something)", 0.25)]:
+    candidates = [("candidate A (improved)", 0.875),
+                  ("candidate B (a 'cleanup' broke something)", 0.25)]
+    for label, score in candidates:
         g = h.gate(score, BASE)
         verdict = "PASS" if g["passed"] else "BLOCK MERGE"
         print(f"{label:42} score={score:.3f} baseline={g['baseline']:.3f} -> {verdict}")

@@ -23,7 +23,7 @@ def flow(name, nodes, edges, W=1500, H=720, title=None, groups=(), notes=()):
     geo = {}
     for nid, spec in nodes.items():
         x, y, label, kind = spec[:4]; sub = spec[4] if len(spec) > 4 else None; w = spec[5] if len(spec) > 5 else 170
-        cx, cy = x / 100 * W, y / 100 * H; h = 66 if sub else 58; geo[nid] = (cx, cy, w, h)
+        cx, cy = x / 100 * W, (H * 0.24 + y / 100 * H * 0.70 if title else y / 100 * H); h = 66 if sub else 58; geo[nid] = (cx, cy, w, h)
     for e in edges:
         a, b = e[0], e[1]; ek = e[2] if len(e) > 2 and e[2] else "cyan"; lab = e[3] if len(e) > 3 else None; curve = e[4] if len(e) > 4 else 0
         (ax, ay, aw, ah), (bx, by, bw, bh) = geo[a], geo[b]

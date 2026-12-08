@@ -168,9 +168,12 @@ class Deck:
     def output_slide(self, tag, title, command, output, bullets, source, notes=None):
         s = self._blank(); self._chrome(s, tag, title, GREEN)
         import math
-        lines = output.rstrip("\n").split("\n"); size = 14; lh = 22; pw = 7.75
-        cpl = int((pw - 0.5) * 72 / (size * 0.602))
-        nl = 1 + sum(max(1, math.ceil(len(l) / cpl)) for l in lines)
+        lines = output.rstrip("\n").split("\n"); pw = 7.75
+        for size, lh in ((14, 22), (13, 20), (12, 18), (11, 16.5), (10, 15)):
+            cpl = int((pw - 0.5) * 72 / (size * 0.602))
+            nl = 1 + sum(max(1, math.ceil(len(l) / cpl)) for l in lines)
+            if nl * lh / 72 + 1.0 <= 5.3: break
+        else: self.warnings.append(f"slide {len(self.slides)}: terminal output too long ({nl} wrapped lines)")
         top = 1.62; ph = nl * lh / 72 + 1.0
         self.rect(s, 0.6, top, pw, ph, fill="05080F", line=GREEN, radius=0.025)
         self.text(s, 0.85, top + 0.15, pw - 0.5, 0.3, "● captured from a real run  ·  " + source, size=11, color=GREEN, font=FONT_CODE)
