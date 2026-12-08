@@ -25,7 +25,10 @@ def build(n):
             if sl["asset"]: p, w, h = png(sl["asset"]); deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], p, w, h, notes, col(sl["color"]))
             else: deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], notes=notes, tagcolor=col(sl["color"]))
         elif k == "code":
-            f, name = sl["ref"].split(":"); path = labdir / "labs" / f; src = snippet(path, name)
+            f, name = sl["ref"].split(":", 1); rng = None
+            if "[" in name: name, r_ = name.rstrip("]").split("["); a_, b_ = r_.split(":"); rng = (int(a_ or 0), int(b_) if b_ else None)
+            path = labdir / "labs" / f; src = snippet(path, name)
+            if rng: src = "\n".join(src.split("\n")[rng[0]:rng[1]])
             lines = src.split("\n"); mx = max(len(l) for l in lines)
             size = sl["size"] or min(24 if len(lines) <= 7 else 20, int(4.7 * 72 / len(lines) / 1.55), int(6.8 * 72 / (mx * 0.63))); wide = False
             if not sl["size"] and size < 14:

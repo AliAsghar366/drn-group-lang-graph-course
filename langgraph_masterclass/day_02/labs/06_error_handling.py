@@ -36,7 +36,7 @@ def make_with_fallback(service: Service):
         try:
             return {"result": service.call(), "error": ""}
         except Flaky as e:
-            return {"error": str(e)}                      # turn the exception into DATA
+            return {"error": str(e)}                      # exception -> DATA
 
     def route(state: State) -> Literal["fallback", "__end__"]:
         return "fallback" if state["error"] else END
@@ -44,8 +44,9 @@ def make_with_fallback(service: Service):
     def fallback(state: State) -> dict:
         return {"result": "cached answer (service down)"}
 
-    return (StateGraph(State).add_node("fetch", fetch).add_node("fallback", fallback)
-            .add_edge(START, "fetch").add_conditional_edges("fetch", route).add_edge("fallback", END).compile())
+    g = StateGraph(State).add_node("fetch", fetch).add_node("fallback", fallback)
+    g.add_edge(START, "fetch").add_conditional_edges("fetch", route).add_edge("fallback", END)
+    return g.compile()
 # --8<-- [end:fallback]
 
 
