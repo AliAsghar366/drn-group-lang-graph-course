@@ -8,15 +8,17 @@ from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
 
 # --8<-- [start:node]
-def remember_and_reply(state: MessagesState, config: RunnableConfig, *, store: BaseStore) -> dict:
+def remember_and_reply(state: MessagesState, config: RunnableConfig,
+                       *, store: BaseStore) -> dict:
     user = config["configurable"]["user_id"]
-    ns = (user, "prefs")                                        # namespace = folder for this user's memories
+    ns = (user, "prefs")                       # namespace = one folder per user
     text = state["messages"][-1].content
     if (m := re.search(r"i like (\w+)", text, re.I)):
-        store.put(ns, "favourite", {"value": m.group(1)})       # WRITE long-term memory
+        store.put(ns, "favourite", {"value": m.group(1)})   # WRITE
         return {"messages": [AIMessage(f"Noted: you like {m.group(1)}.")]}
-    item = store.get(ns, "favourite")                           # READ it back, from any thread
-    return {"messages": [AIMessage(f"You like {item.value['value']}." if item else "I don't know your tastes yet.")]}
+    item = store.get(ns, "favourite")          # READ, from any thread
+    reply = f"You like {item.value['value']}." if item else "I don't know your tastes yet."
+    return {"messages": [AIMessage(reply)]}
 # --8<-- [end:node]
 
 store = InMemoryStore()

@@ -12,10 +12,10 @@ class State(TypedDict):
 
 # --8<-- [start:node]
 def approve_then_send(state: State) -> dict:
-    ok = interrupt({"question": f"Send the report to {state['recipient']}?"})   # PAUSE here
+    ok = interrupt({"question": f"Send the report to {state['recipient']}?"})  # PAUSE
     if not ok:
         return {"status": "cancelled"}
-    EMAILS_SENT.append(state["recipient"])                                      # side effect AFTER approval
+    EMAILS_SENT.append(state["recipient"])           # side effect AFTER approval
     return {"status": "sent"}
 # --8<-- [end:node]
 
