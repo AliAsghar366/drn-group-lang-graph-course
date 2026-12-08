@@ -27,9 +27,10 @@ private_sub = StateGraph(Private).add_node("count", count).add_edge(START, "coun
 
 # --8<-- [start:wrapper]
 def call_private(state: Parent) -> dict:
-    out = private_sub.invoke({"words": state["text"].split()})        # map parent -> child ...
-    return {"text": f"{state['text']} ({out['words'][0]} words)"}      # ... and child -> parent
-parent_b = StateGraph(Parent).add_node("inner", call_private).add_edge(START, "inner").add_edge("inner", END).compile()
+    out = private_sub.invoke({"words": state["text"].split()})   # parent -> child ...
+    return {"text": f"{state['text']} ({out['words'][0]} words)"}  # ... child -> parent
+parent_b = (StateGraph(Parent).add_node("inner", call_private)
+            .add_edge(START, "inner").add_edge("inner", END).compile())
 # --8<-- [end:wrapper]
 
 def main() -> None:

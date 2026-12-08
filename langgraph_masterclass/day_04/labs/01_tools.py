@@ -25,9 +25,11 @@ def main() -> None:
     # --8<-- [end:schema]
     print("direct call:", add.invoke({"a": 2, "b": 3}))
     # --8<-- [start:toolnode]
-    request = AIMessage(content="", tool_calls=[{"name": "add", "args": {"a": 2, "b": 3}, "id": "c1"},
-                                                {"name": "word_count", "args": {"text": "graphs are fun"}, "id": "c2"}])
-    runner = StateGraph(MessagesState).add_node("tools", ToolNode([add, word_count])).add_edge(START, "tools").compile()
+    calls = [{"name": "add", "args": {"a": 2, "b": 3}, "id": "c1"},
+             {"name": "word_count", "args": {"text": "graphs are fun"}, "id": "c2"}]
+    request = AIMessage(content="", tool_calls=calls)
+    runner = (StateGraph(MessagesState).add_node("tools", ToolNode([add, word_count]))
+              .add_edge(START, "tools").compile())
     out = runner.invoke({"messages": [request]})            # YOUR code executes the requested calls
     out["messages"] = out["messages"][1:]                   # drop the request, keep the tool results
     for m in out["messages"]:

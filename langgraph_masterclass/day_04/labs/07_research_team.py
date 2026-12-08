@@ -32,8 +32,9 @@ class State(TypedDict):
     trail: Annotated[list[str], operator.add]
 
 # --8<-- [start:agents]
-researcher = create_agent(get_chat_model(responder=tool_caller("search_corpus", {"query": "agents"}, lambda t: t)),
-                          tools=[search_corpus], system_prompt="Find evidence. Return notes only.")
+researcher_llm = get_chat_model(responder=tool_caller("search_corpus", {"query": "agents"}, lambda t: t))
+researcher = create_agent(researcher_llm, tools=[search_corpus],
+                          system_prompt="Find evidence. Return notes only.")
 
 def analyst_policy(messages):                      # stand-in for an LLM: first draft is thin, revision is thorough
     prompt = messages[-1].content

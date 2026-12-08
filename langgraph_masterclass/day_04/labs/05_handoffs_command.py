@@ -16,10 +16,12 @@ def specialist(name: str, resolves: str):
     # --8<-- [start:handoff]
     def node(state: State) -> Command:
         if state["hops"] >= MAX_HOPS:                              # guard against ping-pong
-            return Command(update={"trail": [f"{name}: too many hops -> escalate to a human"]}, goto=END)
+            note = f"{name}: too many hops -> escalate to a human"
+            return Command(update={"trail": [note]}, goto=END)
         remaining = [t for t in state["topics"] if t != name]
         nxt = remaining[0] if remaining else END                   # hand off to the next specialist
-        return Command(update={"topics": remaining, "hops": state["hops"] + 1, "trail": [f"{name}: {resolves}"]}, goto=nxt)
+        update = {"topics": remaining, "hops": state["hops"] + 1, "trail": [f"{name}: {resolves}"]}
+        return Command(update=update, goto=nxt)
     # --8<-- [end:handoff]
     return node
 
