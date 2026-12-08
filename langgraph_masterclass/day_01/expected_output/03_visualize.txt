@@ -1,0 +1,3 @@
+nodes: ['__start__', 'clean', 'shout', '__end__']
+edges: [('__start__', 'clean'), ('clean', 'shout'), ('shout', '__end__')]
+mermaid lines: 16 -> saved hello_graph.mmd

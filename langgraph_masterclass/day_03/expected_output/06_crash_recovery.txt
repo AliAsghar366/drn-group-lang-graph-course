@@ -1,0 +1,8 @@
+run 1 exit code: 1 (crashed during 'analyse')
+resuming; next = ('analyse',)
+finished: ['fetch', 'analyse', 'report']
+execution log:
+fetch started (first run)
+analyse started (first run)
+analyse started (after restart)
+report started (after restart)

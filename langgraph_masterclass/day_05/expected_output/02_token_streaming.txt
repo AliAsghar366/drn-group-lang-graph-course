@@ -1,0 +1,4 @@
+tokens : ['Streaming ', 'shows ', 'progress ', 'while '] ...
+count  : 9 chunks
+joined : Streaming shows progress while the model is still thinking
+node   : respond

@@ -1,0 +1,5 @@
+paused with : {'question': 'Send the report to boss@example.com?'}
+next node   : ('approve_then_send',) | emails sent so far: []
+resumed     : sent | emails sent: ['boss@example.com']
+rejected    : cancelled | emails sent: ['boss@example.com']
+re-run rule : side effect before interrupt ran 2 times (should be 1!)

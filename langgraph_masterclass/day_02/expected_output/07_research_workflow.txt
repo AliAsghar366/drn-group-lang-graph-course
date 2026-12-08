@@ -1,0 +1,12 @@
+Q: What is a graph agent?
+[news] Teams are adopting durable, stateful agent runtimes in production.
+[papers] Studies of agent systems stress verification and human oversight.
+[web] LangGraph models agent workflows as graphs of nodes sharing state.
+-> rounds=2, sources=['web', 'papers', 'news']
+
+Q: What does the latest research say about agents?
+[news] Teams are adopting durable, stateful agent runtimes in production.
+[papers] Studies of agent systems stress verification and human oversight.
+[web] LangGraph models agent workflows as graphs of nodes sharing state.
+-> rounds=1, sources=['web', 'papers', 'news']
+

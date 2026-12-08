@@ -1,0 +1,3 @@
+answers          : ['REQ0', 'REQ1', 'REQ2', 'REQ3', 'REQ4']
+async nodes      : 5 requests overlapped -> True
+blocking time.sleep: requests serialised -> True

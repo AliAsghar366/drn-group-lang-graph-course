@@ -1,0 +1,2 @@
+loop   : {'draft': 'v+++', 'rounds': 3}
+runaway: GraphRecursionError after 6 super-steps (the safety net worked)

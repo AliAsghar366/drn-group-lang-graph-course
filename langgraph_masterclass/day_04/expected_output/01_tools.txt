@@ -1,0 +1,6 @@
+name       : add
+description: Add two integers and return the sum.
+schema     : {"a": {"title": "A", "type": "integer"}, "b": {"title": "B", "type": "integer"}}
+direct call: 5
+tool: add -> 5  (answers call c1)
+tool: word_count -> 3  (answers call c2)

@@ -1,0 +1,3 @@
+['human', 'ai', 'tool', 'ai'] -> The sum is 5.
+same loop as Lab 2? nodes: ['model', 'tools']
+create_react_agent emits a deprecation warning: True

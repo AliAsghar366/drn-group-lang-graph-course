@@ -1,0 +1,11 @@
+values (full state after each step):
+    {'n': 1, 'log': []}
+    {'n': 2, 'log': ['a']}
+    {'n': 20, 'log': ['a', 'b']}
+updates (only what each node changed):
+    {'a': {'n': 2, 'log': ['a']}}
+    {'b': {'n': 20, 'log': ['b']}}
+      tasks: {'tasks': 4}
+checkpoints: {'checkpoints': 4}
+      debug: {'debug': 8}
+several modes at once, each chunk is tagged: ['values', 'updates', 'values', 'updates', 'values']

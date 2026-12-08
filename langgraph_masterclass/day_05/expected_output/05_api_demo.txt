@@ -1,0 +1,9 @@
+health        : {'status': 'ok', 'llm_mode': 'offline'}
+no api key    : 401
+bad input     : 422
+chat #1       : Nice to meet you, Ana!
+chat #2       : Your name is Ana.
+stream content-type: text/event-stream
+stream events : ['status', 'token', 'token'] ... done
+streamed text : Your name is Ana.
+thread history: ['human', 'ai', 'human', 'ai', 'human', 'ai']

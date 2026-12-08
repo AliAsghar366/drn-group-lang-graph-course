@@ -1,0 +1,2 @@
+trail: ['billing: refunded the invoice', 'tech: restarted the service']
+ping-pong guarded: a: too many hops -> escalate to a human (hops=6)

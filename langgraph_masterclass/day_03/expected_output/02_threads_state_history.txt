@@ -1,0 +1,7 @@
+result: {'n': 11, 'log': ['double', 'plus_one']}
+step -1 | next=('__start__',) | values={'log': []}
+step  0 | next=('double',)    | values={'n': 5, 'log': []}
+step  1 | next=('plus_one',)  | values={'n': 10, 'log': ['double']}
+step  2 | next=()             | values={'n': 11, 'log': ['double', 'plus_one']}
+forked run: 101 (edited n=100, then plus_one ran again)
+thread head is now : 101 | checkpoints kept: 6 (a fork adds a branch; nothing is erased)

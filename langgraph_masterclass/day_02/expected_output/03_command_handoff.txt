@@ -1,0 +1,2 @@
+40 -> small -> approved automatically
+5000 -> large -> sent to a human

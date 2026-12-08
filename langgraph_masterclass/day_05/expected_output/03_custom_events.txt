@@ -1,0 +1,4 @@
+  custom: {'progress': '1/3', 'file': 'a.txt'}
+  custom: {'progress': '2/3', 'file': 'b.txt'}
+  custom: {'progress': '3/3', 'file': 'c.txt'}
+ updates: {'process': {'summary': 'processed 3 files'}}

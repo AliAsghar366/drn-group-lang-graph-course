@@ -1,0 +1,4 @@
+thread 1 : Noted: you like jazz.
+thread 2 : You like jazz.
+other user: I don't know your tastes yet.
+raw store : [('favourite', {'value': 'jazz'})]

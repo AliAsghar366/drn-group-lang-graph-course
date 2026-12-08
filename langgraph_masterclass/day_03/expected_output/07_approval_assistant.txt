@@ -1,0 +1,8 @@
+1. Q3 numbers
+   ⏸ paused: 'delete report.txt' -> human says YES
+2. deleted report.txt | files: ['notes.txt']
+   ⏸ paused: 'transfer 500' -> human says NO
+3. cancelled by human | balance: 1000
+4. I can only read, delete or transfer.
+5. after restart, thread s5 is waiting at: ('approve',) | files: ['notes.txt']
+   resumed -> deleted notes.txt | files: []

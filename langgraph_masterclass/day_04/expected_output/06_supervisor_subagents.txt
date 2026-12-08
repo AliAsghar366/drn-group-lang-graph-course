@@ -1,0 +1,5 @@
+human: 'Tell me about LangGraph' 
+   ai: '' ['ask_researcher']
+ tool: 'Finding: LangGraph models agent workflows as graphs.' 
+   ai: 'Summary for the user -> Finding: LangGraph models agent workflows as g' 
+supervisor never saw the researcher's inner messages: True

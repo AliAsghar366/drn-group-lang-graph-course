@@ -1,0 +1,3 @@
+Plain     : InvalidUpdateError (two parallel writers, no reducer)
+Appending : ['alpha', 'beta', 'shared', 'shared']
+Unique    : ['alpha', 'beta', 'shared']

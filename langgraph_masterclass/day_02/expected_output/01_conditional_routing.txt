@@ -1,0 +1,3 @@
+'What is a node?'  -> answer_question  -> Let me look that up.
+'/deploy'          -> run_command      -> Running /deploy
+'good morning'     -> small_talk       -> Nice chatting!

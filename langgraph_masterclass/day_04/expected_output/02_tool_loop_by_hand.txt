@@ -1,0 +1,11 @@
+happy path:
+  human: 'What is 2 + 3?'
+     ai: '' tool_calls=[('add', {'a': 2, 'b': 3})]
+   tool: '5'
+     ai: '2 + 3 = 5'
+tool raises, default ToolNode -> the whole run crashes: boom: demo
+with handle_tool_errors=True -> the error becomes a ToolMessage the model can react to:
+  human: 'Please explode'
+     ai: '' tool_calls=[('explode', {'reason': 'demo'})]
+   tool: "Error: RuntimeError('boom: demo')\n Please fix your mistakes."
+     ai: "The tool said: Error: RuntimeError('boom: demo')\n"

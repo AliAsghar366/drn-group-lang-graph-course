@@ -1,0 +1,4 @@
+A (shared keys)    : {'text': 'hello!'}
+B (wrapper node)   : {'text': 'graphs make agents (3 words)'}
+   ns depth 1 (subgraph): {'exclaim': {'text': 'hi!'}}
+   ns depth 0 (parent): {'inner': {'text': 'hi!'}}

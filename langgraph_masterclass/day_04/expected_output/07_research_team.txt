@@ -1,0 +1,7 @@
+  researcher: found 3 notes
+  analyst: wrote analysis
+  reviewer: REVISE: cite at least two sources
+  analyst: wrote analysis
+  reviewer: APPROVE
+  supervisor: finish (APPROVE)
+final analysis: Analysis: Graphs let agents branch, loop and pause. [n1] Checkpointers save state so runs can resume. [n2] Interrupts add human approval to a workflow. [n3]

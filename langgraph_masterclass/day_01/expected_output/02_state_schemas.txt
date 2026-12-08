@@ -1,0 +1,4 @@
+typed  + valid   : {'age': 42}
+typed  + invalid : crashed INSIDE the node -> TypeError
+model  + valid   : {'age': 42}
+model  + invalid : rejected BEFORE the node -> int_parsing
