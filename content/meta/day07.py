@@ -1,0 +1,24 @@
+M = dict(
+ title="Capstone: Autonomous AI Research & Intelligence System", minutes=[("Brief & architecture tour", 25), ("Code reading: state, retrieval, graph", 35), ("Break", 10), ("Run, evaluate, serve", 25), ("Build: extend the system", 60), ("Demos & final discussion", 20), ("Buffer", 5)],
+ prereq="Days 1–6.",
+ objectives=["Read and explain a complete multi-stage LangGraph system.", "Keep retrieved evidence separate from model-generated analysis.", "Run, evaluate and gate the system offline using recorded real source responses.", "Extend the system with a new source or evaluator and test it.", "Demonstrate and defend design decisions, including security and limitations."],
+ misconceptions=[("Grounded means true.", "The verifier checks lexical overlap with retrieved text; it is a heuristic, not proof."), ("Offline fixtures mean fake data.", "Fixtures are recorded responses from the real Wikipedia, arXiv and Crossref APIs; replay makes tests deterministic."), ("The eval score measures a live LLM.", "It measures this pipeline with a scripted analyst; live LLM quality was not evaluated here.")],
+ troubleshooting=[("insufficient_evidence for my question", "No recorded fixtures exist for it. Use a dataset question or set RESEARCH_SOURCES_MODE=live (needs network)."), ("ModuleNotFoundError: common", "Run from day_07_capstone; research_system adds the parent folder to sys.path."), ("Wikipedia 429 in live mode", "Slow down; the client retries with backoff.")],
+ glossary=[("Evidence", "Verbatim text retrieved from a source, with url and timestamp."), ("Claim", "A model-authored statement that cites evidence ids."), ("Grounded", "A claim whose wording overlaps its cited evidence (heuristic)."), ("Suspicious evidence", "Retrieved text that looks like instructions; excluded from analysis."), ("Fixture", "A recorded real API response replayed in tests."), ("Trail", "Audit log of what each node did.")],
+ assignment="Capstone project: extend the system with one new retrieval source OR one new evaluator, add tests, keep the gate green, and present a 5-minute demo.",
+ labs=["research_system/", "api/app.py", "evals/run_evals.py", "tests/"])
+Q = dict(
+ mcq=[("Where is Evidence created?", ["In the analyst", "Only by retrieval tools", "In QA", "In the planner"], 1, "Model text never becomes Evidence."),
+  ("Which key uses a reducer for parallel workers?", ["raw_evidence", "report", "final", "status"], 0, "operator.add."),
+  ("What happens if no usable evidence is retrieved?", ["A report is hallucinated", "The run stops with insufficient_evidence", "It loops forever", "It crashes"], 1, "Honest failure."),
+  ("What bounds the revise loop?", ["MAX_REVISIONS", "recursion_limit only", "Nothing", "The human"], 0, "MAX_REVISIONS = 2."),
+  ("Nothing is published before…", ["QA", "Human approval via interrupt", "Retrieval", "Planning"], 1, "approval node."),
+  ("Fixtures are…", ["Invented examples", "Recorded real API responses", "Random text", "Mock objects"], 1, "Replayed for determinism."),
+  ("The grounding check is…", ["Proof of truth", "A lexical-overlap heuristic", "An LLM judge", "A checksum"], 1, "Heuristic."),
+  ("Suspicious evidence is…", ["Analysed anyway", "Excluded and reported", "Deleted silently", "Trusted"], 1, "Listed under Excluded sources.")],
+ short=[("Why separate evidence from analysis in the report?", "So readers can verify claims against verbatim sources and so model-generated text can never masquerade as retrieved fact.", ["verifiability", "no masquerade"]),
+  ("Describe one limitation of the verifier and one improvement.", "It uses word overlap, so paraphrases may fail and misleading overlaps may pass; improve with an entailment model or LLM judge plus human spot-checks.", ["limitation", "improvement"]),
+  ("How does the system handle one failing source?", "retrieve catches exceptions and records them in errors; the run continues with remaining evidence, or stops if none is usable.", ["isolation", "continues or stops"])],
+ code=dict(code='def after_qa(state):\n    want = state["qa"].startswith("REVISE")\n    return "analyse" if want and state["revisions"] <= MAX_REVISIONS else "draft"', q="What guarantees the loop ends?", a="revisions increases each analyse pass and the router only loops while revisions <= MAX_REVISIONS; afterwards it goes to draft."),
+ debug=dict(code='# analyst returns a claim citing "e9" but only e1..e6 exist', q="How does the system detect this and what is the outcome?", a="verify_claims checks ids against the evidence list (valid_ids / grounded); the claim is marked not grounded, QA may request a revision, and the report flags it."),
+ practical=dict(task="Final capstone: extend, test, evaluate, and demo the system (see the Final Capstone Assessment).", rubric=[("See capstone rubric", 100)]))

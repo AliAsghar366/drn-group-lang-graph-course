@@ -79,12 +79,14 @@ Build-only (instructor machine, not student): `python-pptx`, `pygments`, `playwr
 ## 6. Phase plan and continuation checklist
 
 - [x] **Phase 1** — API validation, slide map, dependency plan (this folder)
-- [x] **Phase 2** — design system (`tools/design/`: tokens, SVG kit, PPTX theme + code renderer) and a 7-slide Day 1 pilot (`presentations/pptx/Day_01_PILOT.pptx` + PDF); awaiting sign-off
-- [ ] **Phase 3** — Day 1 complete: labs + tests + notebooks, deck (31 slides), instructor chapter, student chapter, quiz/assignment
-- [ ] **Phase 4** — Days 2–6 (same cut, one day at a time; probes listed in map "To probe" lines run first)
-- [ ] **Phase 5** — student handbook, course overview, assessments, rubrics, answer keys
-- [ ] **Phase 6** — capstone implementation, tests, eval, API, demo guide, Day 7 deck
-- [ ] **Phase 7** — QA (open every deck, rasterise, run all tests from clean venv), master README, setup guide, references
+- [x] **Phase 2** — design system and pilot (pilot deck since replaced by the full Day 1 deck)
+- [x] **Phase 3** — Day 1 complete: labs, tests, notebook, 37-slide deck, handbook chapters, quiz
+- [x] **Phase 4** — Days 2–6 complete (labs, tests, notebooks, decks, handbook chapters, quizzes)
+- [x] **Phase 5** — student handbook, course overview, quizzes, rubrics, answer keys
+- [x] **Phase 6** — capstone implementation, tests, eval, API, demo guide, Day 7 deck
+- [x] **Phase 7** — QA from a clean venv (107 tests pass; 6 notebooks execute), deck audit, master README, setup guide, technical reference
+
+Final deck sizes: 37 / 35 / 33 / 37 / 32 / 32 / 26 = 232 slides (the 207-slide map grew because walkthroughs are progressive build slides).
 
 ## 7. Decisions needed from you (defaults applied if you don't answer)
 

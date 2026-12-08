@@ -1,0 +1,6 @@
+# Only needed to REBUILD the slide decks, handbooks and PDFs (instructors/maintainers). Students do not need this.
+python-pptx==1.0.2
+Pygments==2.21.0
+Markdown==3.11.4
+pillow==13.0.0.post1
+# Also needed on the machine (not pip): LibreOffice (soffice), poppler-utils (pdftoppm), Node.js + Playwright with Chromium.

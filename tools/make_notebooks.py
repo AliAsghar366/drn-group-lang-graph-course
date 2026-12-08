@@ -16,12 +16,12 @@ def cell_source(path):
 for day, labs in PICK.items():
     d = ROOT / f"day_0{day}"; nb = nbf.v4.new_notebook()
     nb.cells.append(nbf.v4.new_markdown_cell(f"# Day {day} — lab notebook\nRuns fully offline (no API key). Each section is a tested lab script from `labs/`. "
-                                             f"Start Jupyter from `day_0{day}/labs/` so relative imports resolve."))
-    nb.cells.append(nbf.v4.new_code_cell("import pathlib, sys, warnings\nwarnings.filterwarnings('ignore')\nsys.path.insert(0, str(pathlib.Path.cwd()))"))
+                                             f"Open it from `notebooks/` or `labs/` — the first cell finds the labs folder."))
+    nb.cells.append(nbf.v4.new_code_cell("import pathlib, sys, warnings\nwarnings.filterwarnings('ignore')\nLABS = pathlib.Path.cwd() if pathlib.Path.cwd().name == 'labs' else pathlib.Path.cwd().parent / 'labs'\nsys.path.insert(0, str(LABS))"))
     for name in labs:
         p = d / "labs" / f"{name}.py"; doc = ast.get_docstring(ast.parse(p.read_text())) or name
         nb.cells.append(nbf.v4.new_markdown_cell(f"## {doc.splitlines()[0]}"))
-        nb.cells.append(nbf.v4.new_code_cell(f"__file__ = str(pathlib.Path.cwd() / '{name}.py')\n" + cell_source(p)))
+        nb.cells.append(nbf.v4.new_code_cell(f"__file__ = str(LABS / '{name}.py')\n" + cell_source(p)))
     nbf.write(nb, d / "notebooks" / f"day_0{day}_labs.ipynb")
     NotebookClient(nb, timeout=120, resources={"metadata": {"path": str(d / "labs")}}).execute()
     nbf.write(nb, d / "notebooks" / f"day_0{day}_labs.ipynb")            # saved WITH outputs

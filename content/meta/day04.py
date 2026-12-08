@@ -1,0 +1,24 @@
+M = dict(
+ title="Tools, Agents & Multi-Agent Systems", minutes=[("Recap quiz & warm-up", 10), ("Block 1: tools and the ReAct loop", 45), ("Break", 10), ("Block 2: subgraphs, handoffs, supervisor", 45), ("Lab", 55), ("Assignment, recap, preview", 10), ("Buffer", 5)],
+ prereq="Days 1–3.",
+ objectives=["Define tools with @tool and explain how the model chooses them.", "Build the ReAct loop by hand with ToolNode and tools_condition.", "Handle tool errors with handle_tool_errors=True.", "Use langchain.agents.create_agent and know create_react_agent is deprecated.", "Compose subgraphs (shared keys vs wrapper).", "Implement handoffs with Command and a supervisor pattern with context isolation."],
+ misconceptions=[("The model sees my function's code.", "It sees the name, docstring and argument schema."), ("ToolNode handles tool errors by default.", "By default exceptions propagate; set handle_tool_errors=True."), ("More agents is always better.", "Each hop adds latency and failure modes; use agents when roles genuinely differ.")],
+ troubleshooting=[("Missing required config key from ToolNode", "Run ToolNode inside a graph rather than calling it standalone."), ("Deprecation warning for create_react_agent", "Use langchain.agents.create_agent."), ("Agents ping-pong forever", "Add a hop counter and an escalation path.")],
+ glossary=[("Tool", "A function with a name, docstring and schema the model may call."), ("ToolNode", "Executes the tool calls in the last AI message."), ("ReAct", "Reason + act loop: model, tools, model…"), ("Subgraph", "A compiled graph used as a node."), ("Handoff", "One agent passing control to another via Command."), ("Supervisor", "An agent that delegates to sub-agents exposed as tools.")],
+ assignment="Add a fact-checker agent to the research team (exercise 1) that rejects analyses citing sources not present in the notes. Add a test proving an unsupported citation is rejected.",
+ labs=["01_tools.py", "02_tool_loop_by_hand.py", "03_create_agent.py", "04_subgraph.py", "05_handoffs_command.py", "06_supervisor_subagents.py", "07_research_team.py"])
+Q = dict(
+ mcq=[("What does the model read to choose a tool?", ["Source code", "Name, docstring and schema", "Logs", "Tests"], 1, "That is why docstrings matter."),
+  ("Default ToolNode behaviour when a tool raises?", ["Retries", "Exception propagates and the run crashes", "Returns empty", "Skips"], 1, "Use handle_tool_errors=True."),
+  ("tools_condition routes to…", ["tools if tool calls exist else END", "Always tools", "Always END", "model"], 0, "Standard ReAct routing."),
+  ("Which API replaces the deprecated create_react_agent?", ["langchain.agents.create_agent", "ToolNode", "MessagesState", "Send"], 0, "Verified in the lab."),
+  ("A subgraph with shared state keys can be…", ["Added directly as a node", "Never used", "Only async", "Only in a Store"], 0, "Method A."),
+  ("When schemas differ you use…", ["A wrapper node mapping state", "Reducers", "interrupt", "Checkpoints"], 0, "Method B."),
+  ("Main benefit of the supervisor pattern?", ["Speed", "Context isolation", "No LLM", "Lower cost always"], 1, "The supervisor sees summaries, not inner chats."),
+  ("How do you prevent agent ping-pong?", ["Hop counter + escalate", "Bigger prompt", "More agents", "Temperature 0"], 0, "Always bound handoffs.")],
+ short=[("Why must tool docstrings be precise?", "The model uses the docstring and schema to decide when and how to call the tool; vague text causes wrong or missed calls.", ["model reads docstring", "wrong tool selection"]),
+  ("Explain create_agent in relation to Lab 2.", "It builds the same model↔tools loop (nodes model and tools) in one call; understand the manual loop to customise.", ["same loop", "customisation"]),
+  ("What is context isolation and why does it help?", "Sub-agents keep their own message history and return only a summary; the supervisor's prompt stays small and focused.", ["own history", "summary returned"])],
+ code=dict(code='graph.add_conditional_edges("llm", tools_condition)\ngraph.add_edge("tools", "llm")', q="What loop does this create?", a="After the model runs, tools_condition routes to tools if there are tool calls (otherwise END); tools always return to the model — the ReAct loop."),
+ debug=dict(code='runner = ToolNode([add]).invoke({"messages": [request]})', q="This fails with 'Missing required config key'. Why and how do you fix it?", a="ToolNode needs a graph/runtime context. Wrap it as a node in a one-node StateGraph and invoke that graph."),
+ practical=dict(task="Build a supervisor with two sub-agent tools (researcher, writer) where the writer may only see the researcher's summary. Prove with a test that inner messages are not visible to the supervisor.", rubric=[("Sub-agents exposed as tools", 3), ("Context isolation test", 3), ("Hop/loop bound", 2), ("Clear tool docstrings", 2)]))
