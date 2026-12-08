@@ -1,0 +1,19 @@
+{
+ "source": "crossref",
+ "query": "What is retrieval-augmented generation",
+ "items": [
+  {
+   "source": "crossref",
+   "title": "Master Retrieval-Augmented Generation (RAG) Systems",
+   "url": "https://doi.org/10.5040/9781350865778",
+   "quote": "Master Retrieval-Augmented Generation (RAG) Systems (Master Retrieval-Augmented Generation (RAG) Systems, 2024)"
+  },
+  {
+   "source": "crossref",
+   "title": "Retrieval\u2010Augmented Generation",
+   "url": "https://doi.org/10.1002/9781394374717.ch03",
+   "quote": "Retrieval\u2010Augmented Generation (Advanced Retrieval\u2010Augmented Generation, 2026)"
+  }
+ ],
+ "retrieved_at": "2026-12-08T20:58:31Z"
+}

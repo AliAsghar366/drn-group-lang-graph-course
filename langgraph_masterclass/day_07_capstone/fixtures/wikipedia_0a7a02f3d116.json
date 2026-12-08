@@ -1,0 +1,19 @@
+{
+ "source": "wikipedia",
+ "query": "What is prompt injection in language models",
+ "items": [
+  {
+   "source": "wikipedia",
+   "title": "Prompt injection",
+   "url": "https://en.wikipedia.org/wiki/Prompt_injection",
+   "quote": "Prompt injection is a cybersecurity exploit and an attack vector in which innocuous-looking inputs are designed to cause unintended behavior in machine learning models, particularly large language models (LLMs). The attack takes advantage of the model's inability to distinguish between developer-defined prompts and user inputs to bypass safeguards and influence model behaviour. While LLMs are designed to follow trusted instructions, they can be manipulated into carrying out unintended responses through carefully crafted inputs."
+  },
+  {
+   "source": "wikipedia",
+   "title": "Prompt engineering",
+   "url": "https://en.wikipedia.org/wiki/Prompt_engineering",
+   "quote": "Prompt engineering is the process of structuring natural language inputs to produce specified outputs from a generative AI model. Context engineering is the related area of software engineering that focuses on the management of non-prompt and prompt contexts supplied to the GenAI model, such as system instructions, metadata, API tools and tokens."
+  }
+ ],
+ "retrieved_at": "2026-12-08T20:58:39Z"
+}

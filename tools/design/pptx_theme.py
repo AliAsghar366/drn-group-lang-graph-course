@@ -18,7 +18,7 @@ def blend(fg, bg, t):  # t=0 -> bg, 1 -> fg
 class Deck:
     def __init__(self, day_label):
         self.prs = Presentation(); self.prs.slide_width = Inches(SLIDE_W); self.prs.slide_height = Inches(SLIDE_H)
-        self.day_label = day_label; self.slides = []
+        self.day_label = day_label; self.slides = []; self.warnings = []
 
     # ---------- primitives ----------
     def _blank(self, bg=NAVY):
@@ -28,6 +28,7 @@ class Deck:
         return s
 
     def text(self, s, x, y, w, h, runs, size=20, color=WHITE, bold=False, align="l", anchor="t", font=FONT_TEXT, spacing=None):
+        self._fit(runs, w, h, size, font, spacing)
         tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); tf = tb.text_frame
         tf.word_wrap = True; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
         tf.vertical_anchor = {"t": MSO_ANCHOR.TOP, "m": MSO_ANCHOR.MIDDLE, "b": MSO_ANCHOR.BOTTOM}[anchor]
@@ -41,6 +42,17 @@ class Deck:
                 f.name = o.get("font", font); f.size = Pt(o.get("size", size)); f.bold = o.get("bold", bold)
                 f.color.rgb = rgb(o.get("color", color))
         return tb
+
+    def _fit(self, runs, w, h, size, font, spacing):
+        import math
+        paras = runs if isinstance(runs, list) and runs and isinstance(runs[0], list) else [runs if isinstance(runs, list) else [(runs, {})]]
+        total = 0.0
+        for pr in paras:
+            txt = "".join(t for t, _ in pr); sz = max([o.get("size", size) for _, o in pr] or [size])
+            cw = sz * (0.61 if font == FONT_CODE else 0.55) / 72
+            lines = max(1, math.ceil(len(txt) * cw / max(w, 0.1))) if "\n" not in txt else sum(max(1, math.ceil(len(l) * cw / w)) for l in txt.split("\n"))
+            total += lines * (spacing / 72 if spacing else sz * 1.22 / 72)
+        if total > h + 0.12: self.warnings.append(f"slide {len(self.slides)}: text needs ~{total:.2f}in, box is {h:.2f}in: {str(paras[0][0][0])[:40]!r}")
 
     def rect(self, s, x, y, w, h, fill=NAVY_2, line=None, radius=0.06, lw=1.5):
         sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
@@ -160,6 +172,74 @@ class Deck:
             self.rect(s, 8.65, ay, 4.08, h, fill=NAVY_2, line=col, radius=0.08)
             self.rect(s, 8.65, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
             self.text(s, 8.9, ay + 0.1, 3.7, h - 0.15, t, size=15); ay += h + 0.16
+        return self.done(s, notes)
+
+    def concept_slide(self, tag, title, bullets, img=None, img_w=None, img_h=None, notes=None, tagcolor=CYAN):
+        s = self._blank(); self._chrome(s, tag, title, tagcolor)
+        if img:
+            k = min(6.5 / img_w, 5.2 / img_h); w, h = img_w * k, img_h * k
+            self.rect(s, 12.73 - w - 0.04, 1.55 - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
+            self.picture(s, img, 12.73 - w, 1.55, w=w, h=h)
+            bw = 5.35
+        else: bw = 12.13
+        y = 1.65; size = 22 if img else 24; gap = 0.2
+        for b in bullets:
+            t, col = (b, CYAN) if isinstance(b, str) else b
+            import math
+            lines = max(1, math.ceil(len(t) * size * 0.55 / 72 / (bw - 0.55))); h = lines * size * 1.25 / 72 + 0.3
+            self.rect(s, 0.6, y, bw, h, fill=NAVY_2, line=None, radius=0.1); self.rect(s, 0.6, y + 0.12, 0.07, h - 0.24, fill=col, radius=0.5)
+            self.text(s, 0.9, y + 0.15, bw - 0.5, h - 0.2, t, size=size); y += h + gap
+        if y > 6.95: self.warnings.append(f"slide {len(self.slides)}: bullets run to y={y:.2f}in")
+        return self.done(s, notes)
+
+    def mistakes_slide(self, tag, title, pairs, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, RED); y = 1.65
+        for wrong, right in pairs:
+            self.rect(s, 0.6, y, 5.85, 1.45, fill="2A1730", line=RED, radius=0.08); self.text(s, 0.85, y + 0.14, 0.4, 0.4, "✗", size=26, color=RED, bold=True)
+            self.text(s, 1.3, y + 0.17, 4.95, 1.2, wrong, size=17); self.text(s, 6.5, y + 0.45, 0.4, 0.5, "→", size=26, color=MUTED, align="c")
+            self.rect(s, 6.88, y, 5.85, 1.45, fill="0F2A2A", line=GREEN, radius=0.08); self.text(s, 7.13, y + 0.14, 0.4, 0.4, "✓", size=26, color=GREEN, bold=True)
+            self.text(s, 7.58, y + 0.17, 4.95, 1.2, right, size=17); y += 1.65
+        return self.done(s, notes)
+
+    def debug_slide(self, tag, title, symptom, cause, fix, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, AMBER); y = 1.62
+        for lab, body, col, mono, h in (("SYMPTOM", symptom, RED, True, 1.75), ("CAUSE", cause, AMBER, False, 1.55), ("FIX", fix, GREEN, True, 1.75)):
+            self.rect(s, 0.6, y, 12.13, h, fill=NAVY_2, line=col, radius=0.05); self.rect(s, 0.6, y, 1.75, h, fill=col, radius=0.05)
+            self.text(s, 0.6, y, 1.75, h, lab, size=15, color=NAVY, bold=True, align="c", anchor="m")
+            self.text(s, 2.6, y + 0.15, 9.95, h - 0.25, body, size=16 if mono else 19, font=FONT_CODE if mono else FONT_TEXT, color="E6EDF3", anchor="m"); y += h + 0.15
+        return self.done(s, notes)
+
+    def quiz_slide(self, tag, title, qs, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, AMBER); y = 1.6; h = 5.25 / len(qs) - 0.14
+        for i, (q, opts) in enumerate(qs, 1):
+            self.rect(s, 0.6, y, 12.13, h, fill=NAVY_2, line=NAVY_3, radius=0.06)
+            self.rect(s, 0.8, y + 0.2, 0.55, 0.55, fill=AMBER, radius=0.5); self.text(s, 0.8, y + 0.2, 0.55, 0.55, str(i), size=20, color=NAVY, bold=True, align="c", anchor="m")
+            self.text(s, 1.6, y + 0.14, 10.9, 0.75, q, size=19, bold=True)
+            self.text(s, 1.6, y + 0.12 + (0.62 if len(q) < 95 else 0.95), 10.9, h - 0.8, "     ".join(f"{'ABCD'[j]}) {o}" for j, o in enumerate(opts)), size=15.5, color=MUTED)
+            y += h + 0.14
+        return self.done(s, notes)
+
+    def challenge_slide(self, tag, title, task, hint, file, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, GREEN)
+        self.rect(s, 0.6, 1.65, 12.13, 2.7, fill=NAVY_2, line=GREEN, radius=0.04); self.text(s, 0.95, 1.9, 4, 0.4, "YOUR TURN", size=15, color=GREEN, bold=True)
+        self.text(s, 0.95, 2.35, 11.4, 1.9, task, size=24)
+        self.rect(s, 0.6, 4.6, 7.4, 1.9, fill=NAVY_2, line=AMBER, radius=0.05); self.text(s, 0.9, 4.78, 6.8, 0.3, "HINT", size=13, color=AMBER, bold=True); self.text(s, 0.9, 5.15, 6.9, 1.3, hint, size=17)
+        self.rect(s, 8.3, 4.6, 4.43, 1.9, fill=CODE_BG, line=NAVY_3, radius=0.05); self.text(s, 8.55, 4.78, 3.9, 0.3, "STARTER FILE", size=13, color=CYAN, bold=True); self.text(s, 8.55, 5.2, 4.0, 1.2, file, size=14, font=FONT_CODE, color=CODE_FG)
+        return self.done(s, notes)
+
+    def lab_slide(self, tag, title, goals, files, success, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, CYAN)
+        for i, (head, items, col, mono) in enumerate((("GOALS", goals, CYAN, False), ("FILES", files, BLUE, True), ("YOU'RE DONE WHEN", success, GREEN, False))):
+            x = 0.6 + i * 4.1; self.rect(s, x, 1.65, 3.93, 5.1, fill=NAVY_2, line=col, radius=0.04); self.text(s, x + 0.3, 1.85, 3.4, 0.3, head, size=14, color=col, bold=True)
+            self.text(s, x + 0.3, 2.35, 3.4, 4.3, [[(("• " if not mono else "") + t, {})] for t in items], size=15 if mono else 17.5, font=FONT_CODE if mono else FONT_TEXT, spacing=(22 if mono else 27))
+        return self.done(s, notes)
+
+    def recap_slide(self, tag, title, bullets, nxt, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, GREEN); y = 1.65
+        for b in bullets:
+            self.rect(s, 0.6, y, 7.6, 0.82, fill=NAVY_2, radius=0.12); self.text(s, 0.85, y + 0.12, 0.5, 0.5, "✓", size=22, color=GREEN, bold=True)
+            self.text(s, 1.4, y + 0.14, 6.6, 0.65, b, size=18.5, anchor="m"); y += 0.97
+        self.rect(s, 8.5, 1.65, 4.23, 3.2, fill=NAVY_2, line=CYAN, radius=0.05); self.text(s, 8.8, 1.85, 3.6, 0.3, "NEXT UP", size=14, color=CYAN, bold=True); self.text(s, 8.8, 2.3, 3.7, 2.4, nxt, size=21, bold=True)
         return self.done(s, notes)
 
     def save(self, path): self.prs.save(str(path))

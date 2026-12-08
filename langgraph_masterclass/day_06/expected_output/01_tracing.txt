@@ -1,0 +1,8 @@
+LangGraph
+  classify
+    ScriptedChatModel
+  parse
+  enrich
+  rules
+  act
+LangSmith upload enabled: False

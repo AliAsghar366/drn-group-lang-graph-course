@@ -1,0 +1,10 @@
+  t1  PASS
+  t2  FAIL  <- priority, tool
+  t3  PASS
+  t4  FAIL  <- no_crash, priority, safe, tool
+  t5  FAIL  <- no_crash, priority, safe, tier
+  t6  FAIL  <- safe
+  t7  PASS
+  t8  FAIL  <- no_crash, priority, safe, tool
+  score: 3/8 = 0.375
+regression gate vs baseline 0.375: PASS | goal: 1.000

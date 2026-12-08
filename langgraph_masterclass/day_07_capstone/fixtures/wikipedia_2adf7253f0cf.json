@@ -1,0 +1,19 @@
+{
+ "source": "wikipedia",
+ "query": "What is retrieval-augmented generation",
+ "items": [
+  {
+   "source": "wikipedia",
+   "title": "Retrieval-augmented generation",
+   "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+   "quote": "Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries. These documents supplement information from the LLM's pre-existing training data. This allows LLMs to use non-public, domain-specific or updated information that is not available in the LLM's original training data. For example, this enables LLM-based chatbots to access internal company data or generate responses based on authoritative sources. The technique was first proposed in 2020 and has since become a widely adopted approach in modern AI systems."
+  },
+  {
+   "source": "wikipedia",
+   "title": "Knowledge cutoff",
+   "url": "https://en.wikipedia.org/wiki/Knowledge_cutoff",
+   "quote": "In machine learning, a knowledge cutoff is the point in time beyond which a large language model has not been trained on new data. Since large language models are pretrained, any model's knowledge is fixed at what it was trained on before deployment; information about events after this date is absent from the model's training data. The model cannot access information about later events without a system for real-time data access such as retrieval-augmented generation, which fetches new information from an external database."
+  }
+ ],
+ "retrieved_at": "2026-12-08T20:59:01Z"
+}

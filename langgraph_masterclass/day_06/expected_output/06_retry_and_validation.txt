@@ -1,0 +1,2 @@
+attempts: 3 | errors seen: ['json_invalid', 'float_parsing']
+verdict : label='spam' confidence=0.93

@@ -1,0 +1,19 @@
+{
+ "source": "wikipedia",
+ "query": "How do large language model agents use tools",
+ "items": [
+  {
+   "source": "wikipedia",
+   "title": "Large language model",
+   "url": "https://en.wikipedia.org/wiki/Large_language_model",
+   "quote": "A large language model (LLM) is a machine learning model trained on a vast amount of text for natural language processing tasks, especially language generation. LLMs can typically generate, summarize, translate, and analyze text in many contexts. They are the basis for many modern chatbots. Some, including ChatGPT, Claude, Gemini, and Grok are built on closed, corporate models that are generally available only through hosted APIs. Others draw on open-weight models which are publicly released weights that can be downloaded, inspected, audited, configured, and run locally. Some open-weight models include Qwen, DeepSeek, Muse, Vibe, Llama, and Amazon Ergo."
+  },
+  {
+   "source": "wikipedia",
+   "title": "List of large language models",
+   "url": "https://en.wikipedia.org/wiki/List_of_large_language_models",
+   "quote": "A large language model (LLM) is a type of machine learning model designed for natural language processing tasks such as language generation. LLMs are language models with many parameters, and are trained with self-supervised learning on a vast amount of text."
+  }
+ ],
+ "retrieved_at": "2026-12-08T20:59:04Z"
+}

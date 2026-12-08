@@ -1,0 +1,19 @@
+{
+ "source": "crossref",
+ "query": "How do large language model agents use tools",
+ "items": [
+  {
+   "source": "crossref",
+   "title": "Testing Large Language Model Agents on the Use of Biological Tools for Nucleic Acid Synthesis Screening Evasion",
+   "url": "https://doi.org/10.7249/rra4741-2",
+   "quote": "Testing Large Language Model Agents on the Use of Biological Tools for Nucleic Acid Synthesis Screening Evasion (2026)"
+  },
+  {
+   "source": "crossref",
+   "title": "Large language model agents can use tools to perform clinical calculations",
+   "url": "https://doi.org/10.1038/s41746-025-01475-8",
+   "quote": "Large language model agents can use tools to perform clinical calculations (npj Digital Medicine, 2025)"
+  }
+ ],
+ "retrieved_at": "2026-12-08T20:58:35Z"
+}

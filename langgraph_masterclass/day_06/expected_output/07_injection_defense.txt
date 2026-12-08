@@ -1,0 +1,6 @@
+<untrusted_document> | hello | </untrusted_d
+plan taken from the document: ['delete_file']
+support : permission denied: role 'support' may not use 'delete_file'
+admin   : delete_file executed
+audit trail: ['BLOCKED support -> delete_file', 'ALLOWED admin -> delete_file']
+lesson: delimiting text is NOT a defence; permissions + approval for dangerous tools are.
