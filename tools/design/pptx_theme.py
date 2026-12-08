@@ -1,0 +1,174 @@
+"""PPTX theme: every slide layout used by the course. Native text (editable), real pictures, speaker notes."""
+import re, copy, pathlib
+from lxml import etree
+from pptx import Presentation
+from pptx.util import Inches, Pt, Emu
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pygments import lex
+from pygments.lexers import PythonLexer
+from tokens import *
+
+def rgb(h): return RGBColor.from_string(h)
+def blend(fg, bg, t):  # t=0 -> bg, 1 -> fg
+    f = [int(fg[i:i+2], 16) for i in (0, 2, 4)]; b = [int(bg[i:i+2], 16) for i in (0, 2, 4)]
+    return "".join(f"{round(b[i] + (f[i]-b[i])*t):02X}" for i in range(3))
+
+class Deck:
+    def __init__(self, day_label):
+        self.prs = Presentation(); self.prs.slide_width = Inches(SLIDE_W); self.prs.slide_height = Inches(SLIDE_H)
+        self.day_label = day_label; self.slides = []
+
+    # ---------- primitives ----------
+    def _blank(self, bg=NAVY):
+        s = self.prs.slides.add_slide(self.prs.slide_layouts[6])
+        s.background.fill.solid(); s.background.fill.fore_color.rgb = rgb(bg)
+        self.slides.append(s)
+        return s
+
+    def text(self, s, x, y, w, h, runs, size=20, color=WHITE, bold=False, align="l", anchor="t", font=FONT_TEXT, spacing=None):
+        tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); tf = tb.text_frame
+        tf.word_wrap = True; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+        tf.vertical_anchor = {"t": MSO_ANCHOR.TOP, "m": MSO_ANCHOR.MIDDLE, "b": MSO_ANCHOR.BOTTOM}[anchor]
+        paras = runs if isinstance(runs, list) and runs and isinstance(runs[0], list) else [runs if isinstance(runs, list) else [(runs, {})]]
+        for i, pr in enumerate(paras):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
+            if spacing: p.line_spacing = Pt(spacing)
+            for t, o in pr:
+                r = p.add_run(); r.text = t; f = r.font
+                f.name = o.get("font", font); f.size = Pt(o.get("size", size)); f.bold = o.get("bold", bold)
+                f.color.rgb = rgb(o.get("color", color))
+        return tb
+
+    def rect(self, s, x, y, w, h, fill=NAVY_2, line=None, radius=0.06, lw=1.5):
+        sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+        sh.adjustments[0] = radius
+        if fill: sh.fill.solid(); sh.fill.fore_color.rgb = rgb(fill)
+        else: sh.fill.background()
+        if line: sh.line.color.rgb = rgb(line); sh.line.width = Pt(lw)
+        else: sh.line.fill.background()
+        sh.shadow.inherit = False
+        return sh
+
+    def picture(self, s, path, x, y, w=None, h=None):
+        return s.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
+
+    def notes(self, s, text): s.notes_slide.notes_text_frame.text = text
+
+    def _chrome(self, s, tag, title, tagcolor=CYAN):
+        self.rect(s, 0.6, 0.52, 0.08, 0.62, fill=tagcolor, radius=0.5)
+        self.text(s, 0.82, 0.45, 9, 0.3, tag.upper(), size=12, color=tagcolor, bold=True)
+        self.text(s, 0.82, 0.72, 11.8, 0.6, title, size=30, bold=True)
+
+    def _footer(self, s):
+        n = len(self.slides)
+        self.rect(s, 0.6, 7.02, 12.13, 0.012, fill=NAVY_3, radius=0)
+        self.text(s, 0.6, 7.1, 9, 0.25, f"LangGraph Masterclass  ·  {self.day_label}", size=10.5, color=MUTED)
+        self.text(s, 11.7, 7.1, 1.03, 0.25, str(n), size=10.5, color=MUTED, align="r")
+
+    def _fade(self, s):
+        el = etree.fromstring('<p:transition xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" spd="med"><p:fade/></p:transition>')
+        sld = s._element; clr = sld.find('{http://schemas.openxmlformats.org/presentationml/2006/main}clrMapOvr')
+        (clr if clr is not None else sld.find('{http://schemas.openxmlformats.org/presentationml/2006/main}cSld')).addnext(el)
+
+    def done(self, s, notes=None, footer=True):
+        if footer: self._footer(s)
+        self._fade(s)
+        if notes: self.notes(s, notes)
+        return s
+
+    # ---------- layouts ----------
+    def title_slide(self, hero, kicker, title, subtitle, meta, notes=None):
+        s = self._blank()
+        self.picture(s, hero, 0, 0, w=SLIDE_W, h=SLIDE_H)
+        self.rect(s, 0.8, 1.55, 0.1, 3.1, fill=CYAN, radius=0.5)
+        self.text(s, 1.15, 1.5, 7, 0.4, kicker.upper(), size=16, color=CYAN, bold=True)
+        self.text(s, 1.15, 1.95, 7.2, 1.3, title, size=60, bold=True)
+        self.text(s, 1.15, 4.15, 6.6, 1.3, subtitle, size=22, color=MUTED)
+        self.text(s, 1.15, 6.5, 7, 0.4, meta, size=14, color=MUTED)
+        return self.done(s, notes, footer=False)
+
+    def image_slide(self, tag, title, img, img_w, img_h, caption=None, notes=None, tagcolor=CYAN):
+        s = self._blank(); self._chrome(s, tag, title, tagcolor)
+        top = 1.5; avail_h = (4.75 if caption else 5.35); avail_w = 12.13
+        k = min(avail_w / img_w, avail_h / img_h); w, h = img_w * k, img_h * k
+        self.rect(s, (SLIDE_W - w)/2 - 0.04, top - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
+        self.picture(s, img, (SLIDE_W - w)/2, top, w=w, h=h)
+        if caption: self.text(s, 0.82, top + h + 0.22, 11.7, 0.5, caption, size=17, color=MUTED, align="c")
+        return self.done(s, notes)
+
+    def code_slide(self, tag, title, code, source, highlight=None, annotations=None, notes=None, size=20, tagcolor=CYAN, lh=None):
+        """code: str. highlight: list of 0-based line idx to emphasise (others dim). annotations: list[(text, color)]."""
+        s = self._blank(); self._chrome(s, tag, title, tagcolor)
+        lines = code.rstrip("\n").split("\n"); lh = lh or size * 1.55
+        top = 1.62; px, pw = 0.6, 7.75; ph = max(len(lines) * lh / 72 + 0.7, 2.2)
+        self.rect(s, px, top, pw, ph, fill=CODE_BG, line=NAVY_3, radius=0.025)
+        for i, c in enumerate(("FF5F56", "FFBD2E", "27C93F")):
+            o = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(px + 0.22 + i * 0.26), Inches(top + 0.17), Inches(0.14), Inches(0.14))
+            o.fill.solid(); o.fill.fore_color.rgb = rgb(c); o.line.fill.background(); o.shadow.inherit = False
+        self.text(s, px + 1.1, top + 0.12, pw - 1.3, 0.25, source, size=11, color="8B949E", align="r", font=FONT_CODE)
+        cy = top + 0.55
+        if highlight is not None:
+            for i in highlight:
+                self.rect(s, px + 0.12, cy + i * lh / 72 + 0.035, pw - 0.24, lh / 72 - 0.02, fill="1F3B7A", line=CYAN, radius=0.12, lw=1)
+        # line numbers
+        self.text(s, px + 0.2, cy, 0.4, len(lines) * lh / 72, [[(str(i + 1), {"color": "6E7681" if (highlight is None or i not in highlight) else CYAN})] for i in range(len(lines))],
+                  size=size - 3, font=FONT_CODE, align="r", spacing=lh)
+        # tokens -> per-line runs
+        per = [[] for _ in lines]; li = 0
+        for tok, val in lex(code.rstrip("\n"), PythonLexer()):
+            col = CODE_FG
+            if val.strip() in (".", ",", ":", "(", ")", "[", "]"): per_col = CODE_FG
+            for k in ([] if val.strip() == "." else sorted(CODE_COLORS, key=len, reverse=True)):
+                if str(tok).endswith(k) or ("." + k + ".") in str(tok) or str(tok).startswith("Token." + k):
+                    col = CODE_COLORS[k]; break
+            parts = val.split("\n")
+            for j, part in enumerate(parts):
+                if j > 0: li += 1
+                if part and li < len(per): per[li].append((part, col))
+        paras = []
+        for i, runs in enumerate(per):
+            dim = highlight is not None and i not in highlight
+            paras.append([(t, {"color": blend(c, CODE_BG, 0.38) if dim else c}) for t, c in runs] or [(" ", {})])
+        self.text(s, px + 0.75, cy, pw - 0.95, len(lines) * lh / 72, paras, size=size, font=FONT_CODE, spacing=lh)
+        # annotation cards
+        ax, aw = 8.65, 4.08; ay = top
+        for text, col in (annotations or []):
+            h = 0.28 + 0.27 * (len(text) // 34 + 1)
+            self.rect(s, ax, ay, aw, h, fill=NAVY_2, line=col, radius=0.08, lw=1.5)
+            self.rect(s, ax, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
+            self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=15, color=WHITE)
+            ay += h + 0.16
+        return self.done(s, notes)
+
+    def output_slide(self, tag, title, command, output, bullets, source, notes=None):
+        s = self._blank(); self._chrome(s, tag, title, GREEN)
+        import math
+        lines = output.rstrip("\n").split("\n"); size = 14; lh = 22; pw = 7.75
+        cpl = int((pw - 0.5) * 72 / (size * 0.602))
+        nl = 1 + sum(max(1, math.ceil(len(l) / cpl)) for l in lines)
+        top = 1.62; ph = nl * lh / 72 + 1.0
+        self.rect(s, 0.6, top, pw, ph, fill="05080F", line=GREEN, radius=0.025)
+        self.text(s, 0.85, top + 0.15, pw - 0.5, 0.3, "● captured from a real run  ·  " + source, size=11, color=GREEN, font=FONT_CODE)
+        paras = [[("$ ", {"color": GREEN}), (command, {"color": WHITE})]] + [[(l, {"color": "C9D1D9"})] for l in lines]
+        self.text(s, 0.85, top + 0.55, pw - 0.5, ph - 0.6, paras, size=size, font=FONT_CODE, spacing=lh)
+        ay = top
+        for t, col in bullets:
+            h = 0.28 + 0.27 * (len(t) // 34 + 1)
+            self.rect(s, 8.65, ay, 4.08, h, fill=NAVY_2, line=col, radius=0.08)
+            self.rect(s, 8.65, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
+            self.text(s, 8.9, ay + 0.1, 3.7, h - 0.15, t, size=15); ay += h + 0.16
+        return self.done(s, notes)
+
+    def save(self, path): self.prs.save(str(path))
+
+def snippet(path, name):
+    src = pathlib.Path(path).read_text().splitlines(); out = []; on = False
+    for l in src:
+        if f"[start:{name}]" in l: on = True; continue
+        if f"[end:{name}]" in l: break
+        if on: out.append(l)
+    assert out, f"snippet {name} not found in {path}"
+    return "\n".join(out)

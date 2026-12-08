@@ -79,7 +79,7 @@ Build-only (instructor machine, not student): `python-pptx`, `pygments`, `playwr
 ## 6. Phase plan and continuation checklist
 
 - [x] **Phase 1** — API validation, slide map, dependency plan (this folder)
-- [ ] **Phase 2** — design system: tokens, SVG icon/diagram kit, PPTX theme module, code-block renderer, `build_deck.py`; render a 3-slide pilot for approval
+- [x] **Phase 2** — design system (`tools/design/`: tokens, SVG kit, PPTX theme + code renderer) and a 7-slide Day 1 pilot (`presentations/pptx/Day_01_PILOT.pptx` + PDF); awaiting sign-off
 - [ ] **Phase 3** — Day 1 complete: labs + tests + notebooks, deck (31 slides), instructor chapter, student chapter, quiz/assignment
 - [ ] **Phase 4** — Days 2–6 (same cut, one day at a time; probes listed in map "To probe" lines run first)
 - [ ] **Phase 5** — student handbook, course overview, assessments, rubrics, answer keys

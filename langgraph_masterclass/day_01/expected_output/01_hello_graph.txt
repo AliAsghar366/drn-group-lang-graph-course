@@ -1,0 +1,4 @@
+final state: {'text': 'HELLO LANGGRAPH!', 'log': ['clean', 'shout']}
+update: {'clean': {'text': 'hi', 'log': ['clean']}}
+update: {'shout': {'text': 'HI!', 'log': ['shout']}}
+nodes: ['__start__', 'clean', 'shout', '__end__']
