@@ -39,7 +39,17 @@ def page(title, body_md, cover_sub, name):
 
 def day(n): return importlib.import_module(f"content.day{n:02d}"), importlib.import_module(f"content.meta.day{n:02d}")
 def slides(n): return flat(day(n)[0].DAY["slides"])
-def hero(n): return f'<img class="hero" src="file://{HERO[n]}"/>\n\n'
+def hero(n):
+    import json
+    from PIL import Image
+    ph = R / f"assets/photos/T{n}.jpg"; man = json.loads((R / "assets/photos/manifest.json").read_text()).get(f"T{n}")
+    if ph.exists() and man:
+        out = R / "build/crops" / f"hero_{n}.jpg"; out.parent.mkdir(parents=True, exist_ok=True)
+        im = Image.open(ph).convert("RGB"); tw, th = 1600, 560; k = max(tw / im.width, th / im.height); im = im.resize((round(im.width * k), round(im.height * k)))
+        l, t = (im.width - tw) // 2, (im.height - th) // 2; im.crop((l, t, l + tw, t + th)).save(out, quality=88)
+        au = " ".join(man["author"].split())[:60]
+        return f'<img class="hero" src="file://{out}"/>\n\n<p style="font-size:8pt;color:#667;text-align:right;margin:-10px 0 10px">Photo: {au} · {man["license"]} · Wikimedia Commons</p>\n\n'
+    return f'<img class="hero" src="file://{HERO[n]}"/>\n\n'
 def code_of(n, ref):
     f, name = ref.split(":", 1); lab = R / "langgraph_masterclass" / DIRS[n]; rng = None
     if "[" in name: name, r_ = name.rstrip("]").split("["); a, b = r_.split(":"); rng = (int(a or 0), int(b) if b else None)

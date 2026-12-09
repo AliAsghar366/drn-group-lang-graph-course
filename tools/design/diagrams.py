@@ -17,7 +17,7 @@ def flow(name, nodes, edges, W=1500, H=720, title=None, groups=(), notes=()):
     notes: [(x%, y%, text, kind)] free text"""
     if W == 1500: W, H = 1100, int(H * 0.9)   # tighter canvas => larger type on the slide
     s = header(W, H) + grid(W, H, 48, 0.04)
-    if title: s += text(W / 2, 52, title, 28, WHITE, weight=800)
+    if title: s += text(W / 2, 52, title, 28, INK, weight=800)
     for gx, gy, gw, gh, gt, gk in groups:
         s += panel(gx / 100 * W, gy / 100 * H, gw / 100 * W, gh / 100 * H, gt, gk)
     geo = {}
@@ -72,22 +72,18 @@ ICONS = {
  "tree":      lambda c: _g('<circle cy="-28" r="9"/><circle cx="-26" cy="8" r="9"/><circle cx="26" cy="8" r="9"/><path d="M-5,-21 L-21,2 M5,-21 L21,2 M-26,17 L-26,36 M26,17 L26,36"/>', c),
 }
 
-def scene(name, headline, items, bottom, W=1500, H=700, kind_cols=None):
-    """ELI5 analogy scene. items: [(icon, label, sublabel, role)] role 'real' (amber, the everyday thing) or 'tech' (cyan, the LangGraph thing).
-    Rendered as a row: real-world objects on top, '=' mapping arrows, LangGraph terms below."""
-    s = header(W, H) + grid(W, H, 48, 0.04)
-    s += text(W / 2, 64, headline, 33, WHITE, weight=800)
-    n = len(items); gap = (W - 160) / n
-    s += f'<text x="70" y="140" fill="#{AMBER}" font-size="20" font-weight="700" letter-spacing="2">IMAGINE…</text>'
-    s += f'<text x="70" y="430" fill="#{CYAN}" font-size="20" font-weight="700" letter-spacing="2">IN LANGGRAPH…</text>'
+def scene(name, headline, items, bottom, W=640, H=None, kind_cols=None):
+    """ELI5 analogy card list (the photo carries the picture): one row per item: everyday thing -> LangGraph term."""
+    n = len(items); rh = 150; H = H or (n * rh + 20)
+    s = header(W, H)
     for i, (icon, real, tech, desc) in enumerate(items):
-        cx = 80 + gap * (i + 0.5)
-        s += f'<rect x="{cx-100}" y="160" width="200" height="200" rx="26" fill="#{NAVY_2}" stroke="#{AMBER}" stroke-width="2.5"/>'
-        s += f'<g transform="translate({cx},232) scale(1.05)">{ICONS[icon](AMBER)}</g>' + text(cx, 328, real, 22, WHITE, weight=700)
-        s += arrow(cx, 368, cx, 452, "cyan", width=4) + text(cx + 18, 414, "is like", 15, MUTED, anchor="start")
-        s += f'<rect x="{cx-100}" y="462" width="200" height="110" rx="22" fill="#{NAVY_2}" stroke="#{CYAN}" stroke-width="2.5" filter="url(#glow)"/>'
-        s += text(cx, 506, tech, 24, CYAN, weight=800, mono=True) + text(cx, 540, desc, 16, MUTED)
-    s += text(W / 2, H - 58, bottom, 22, MUTED, weight=600)
+        y = 10 + i * rh
+        s += f'<rect x="10" y="{y}" width="{W-20}" height="{rh-16}" rx="20" fill="#{NAVY_2}" stroke="#{NAVY_3}" stroke-width="2"/>'
+        s += f'<rect x="10" y="{y+18}" width="8" height="{rh-52}" rx="4" fill="#{AMBER}"/>'
+        s += text(40, y + 38, "IMAGINE", 14, AMBER, anchor="start", weight=800) + text(40, y + 70, real, min(27, 255 / (0.56 * len(real))), INK, anchor="start", weight=700)
+        s += text(W/2 + 10, y + 70, "→", 30, MUTED, weight=700)
+        s += text(W/2 + 50, y + 38, "IN LANGGRAPH", 14, CYAN, anchor="start", weight=800) + text(W/2 + 50, y + 70, tech, min(25, 262 / (0.62 * len(tech))), CYAN, anchor="start", weight=800, mono=True)
+        s += text(40, y + 104, desc, min(19, 560 / (0.52 * len(desc))), MUTED, anchor="start")
     (OUT / f"{name}.svg").write_text(s + footer()); return name
 
 def hero(name, label, W=1920, H=1080, seed=1):

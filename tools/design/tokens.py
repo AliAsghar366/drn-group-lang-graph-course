@@ -1,15 +1,16 @@
 """Course-wide design tokens. One source of truth for every deck, diagram and handbook."""
-NAVY      = "0B1530"   # slide background
-NAVY_2    = "12204A"   # panels
-NAVY_3    = "1B2E63"   # raised panels / borders
+NAVY      = "FFFFFF"   # slide background (white theme)
+NAVY_2    = "F1F5FB"   # cards / panels
+NAVY_3    = "D3DBE8"   # borders / rules
 BLUE      = "2F6BFF"   # electric blue
-CYAN      = "00D4FF"   # primary accent
+CYAN      = "0A8BB5"   # primary accent (darkened for white)
 WHITE     = "FFFFFF"
-MUTED     = "9FB3D9"   # secondary text
-AMBER     = "FFC857"   # highlight / warning
-GREEN     = "3DDC97"   # success / output
-RED       = "FF6B6B"   # error / mistakes
-VIOLET    = "A78BFA"   # state / memory
+INK       = "0B1530"   # body text on white
+MUTED     = "5B6B8C"   # secondary text
+AMBER     = "D97706"   # highlight / warning
+GREEN     = "15803D"   # success / output
+RED       = "DC2626"   # error / mistakes
+VIOLET    = "7C3AED"   # state / memory
 
 CODE_BG   = "0D1117"
 CODE_FG   = "E6EDF3"

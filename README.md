@@ -57,3 +57,7 @@ Slide code is extracted from the tested lab files via `# --8<-- [start:name]` ma
 - **Not tested here:** live-LLM mode, LangSmith cloud upload, and live Wikipedia/arXiv/Crossref retrieval at class time (the capstone replays *recorded real* responses; fixtures were recorded from the live APIs).
 - Decks were checked in LibreOffice renders; a few code slides with long lines use 10–12 pt type. PowerPoint-native animations are not used (progressive build slides + fade transitions instead).
 - The capstone verifier is a lexical-overlap heuristic, not proof of truth.
+
+## Visual design and photo credits
+The decks use a white slide background with dark code panels. Concept slides carry real photographs from Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA) as analogies. They are not screenshots of the software. Every slide shows a credit line, the speaker notes carry the full source, and `assets/photos/CREDITS.md` lists every photo with author, licence and URL.
+Rebuild: `python tools/course/fetch_photos.py` (throttled, resumable), `python tools/course/make_credits.py`, then `python tools/course/build_deck.py 1 2 3 4 5 6 7`.

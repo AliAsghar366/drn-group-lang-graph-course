@@ -13,17 +13,28 @@ def png(asset):
     p = PNG / f"{asset}.png"; assert p.exists(), f"missing asset {p}"
     w, h = Image.open(p).size; return p, w, h
 
+PH = R / "assets/photos"
+def photo_for(key):
+    f, m = PH / f"{key}.jpg", PH / "manifest.json"
+    if not f.exists() or not m.exists(): return None
+    d = json.loads(m.read_text()).get(key)
+    if not d: return None
+    au = " ".join(d["author"].split()); d["author"] = au; au = au if len(au) <= 36 else au[:34].rstrip() + "…"
+    return dict(path=str(f), credit=f"Photo: {au} · {d['license']} · Wikimedia Commons", full=f"{d['title']} — {d['author']} — {d['license']} — {d['page']}")
+
 def build(n):
     mod = importlib.import_module(f"content.day{n:02d}"); D = mod.DAY
     deck = Deck(D["label"]); slides = flat(D["slides"]); labdir = R / "langgraph_masterclass" / D["dir"]
     for i, sl in enumerate(slides, 1):
         k = sl["kind"]; notes = sl.get("notes") or None; before = len(deck.warnings)
-        if k == "title": deck.title_slide(png(D["hero"])[0], sl["kicker"], sl["title"], sl["subtitle"], sl["meta"], notes)
+        key = f"T{n}" if k == "title" else (sl.get("asset") if k in ("img", "concept") and sl.get("asset") else f"C{n}-{i-1}"); ph = photo_for(key) if k in ("title", "img", "concept") else None
+        if ph: notes = ((notes or "") + f"\n\nPhoto (analogy, not a screenshot): {ph['full']}").strip()
+        if k == "title": deck.title_slide(ph or png(D["hero"])[0], sl["kicker"], sl["title"], sl["subtitle"], sl["meta"], notes)
         elif k == "img":
-            p, w, h = png(sl["asset"]); deck.image_slide(sl["tag"], sl["title"], p, w, h, sl["caption"], notes, col(sl["color"]))
+            p, w, h = png(sl["asset"]); deck.image_slide(sl["tag"], sl["title"], p, w, h, sl["caption"], notes, col(sl["color"]), photo=ph, lead=bool(ph) and sl["asset"].startswith("I"))
         elif k == "concept":
-            if sl["asset"]: p, w, h = png(sl["asset"]); deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], p, w, h, notes, col(sl["color"]))
-            else: deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], notes=notes, tagcolor=col(sl["color"]))
+            if sl["asset"]: p, w, h = png(sl["asset"]); deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], p, w, h, notes, col(sl["color"]), photo=ph)
+            else: deck.concept_slide(sl["tag"], sl["title"], [(b[0], col(b[1])) if isinstance(b, tuple) else b for b in sl["bullets"]], notes=notes, tagcolor=col(sl["color"]), photo=ph)
         elif k == "code":
             f, name = sl["ref"].split(":", 1); rng = None
             if "[" in name: name, r_ = name.rstrip("]").split("["); a_, b_ = r_.split(":"); rng = (int(a_ or 0), int(b_) if b_ else None)

@@ -27,7 +27,7 @@ class Deck:
         self.slides.append(s)
         return s
 
-    def text(self, s, x, y, w, h, runs, size=20, color=WHITE, bold=False, align="l", anchor="t", font=FONT_TEXT, spacing=None):
+    def text(self, s, x, y, w, h, runs, size=20, color=INK, bold=False, align="l", anchor="t", font=FONT_TEXT, spacing=None):
         self._fit(runs, w, h, size, font, spacing)
         tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h)); tf = tb.text_frame
         tf.word_wrap = True; tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
@@ -67,6 +67,16 @@ class Deck:
     def picture(self, s, path, x, y, w=None, h=None):
         return s.shapes.add_picture(str(path), Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
 
+    def photo(self, s, ph, x, y, w, h, credit_h=0.24):
+        """Cover-crop a licensed photo into (x,y,w,h) with a hairline frame and a one-line credit underneath."""
+        from PIL import Image
+        src = pathlib.Path(ph["path"]); out = pathlib.Path(__file__).resolve().parents[2] / "build" / "crops" / f"{src.stem}_{int(w*100)}x{int(h*100)}.jpg"; out.parent.mkdir(parents=True, exist_ok=True)
+        im = Image.open(src).convert("RGB"); tw, th = int(w * 200), int(h * 200); k = max(tw / im.width, th / im.height)
+        im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS); l, t = (im.width - tw) // 2, (im.height - th) // 2
+        im.crop((l, t, l + tw, t + th)).save(out, quality=88)
+        self.picture(s, out, x, y, w=w, h=h); self.rect(s, x, y, w, h, fill=None, line=NAVY_3, radius=0.0, lw=1)
+        if credit_h: self.text(s, x, y + h + 0.05, w, credit_h, ph["credit"], size=8.5, color=MUTED, align="r")
+
     def notes(self, s, text): s.notes_slide.notes_text_frame.text = text
 
     def _chrome(self, s, tag, title, tagcolor=CYAN):
@@ -95,21 +105,32 @@ class Deck:
     # ---------- layouts ----------
     def title_slide(self, hero, kicker, title, subtitle, meta, notes=None):
         s = self._blank()
-        self.picture(s, hero, 0, 0, w=SLIDE_W, h=SLIDE_H)
+        if isinstance(hero, dict):
+            self.photo(s, hero, 7.35, 0, SLIDE_W - 7.35, SLIDE_H, credit_h=0)
+            self.rect(s, 7.35, 7.1, SLIDE_W - 7.35, 0.4, fill=WHITE, radius=0); self.text(s, 7.5, 7.18, SLIDE_W - 7.65, 0.25, hero["credit"], size=8.5, color=MUTED, align="r")
         self.rect(s, 0.8, 1.55, 0.1, 3.1, fill=CYAN, radius=0.5)
-        self.text(s, 1.15, 1.5, 7, 0.4, kicker.upper(), size=16, color=CYAN, bold=True)
-        self.text(s, 1.15, 1.95, 7.2, 2.1, title, size=60, bold=True)
-        self.text(s, 1.15, 4.15, 6.6, 1.3, subtitle, size=22, color=MUTED)
-        self.text(s, 1.15, 6.5, 7, 0.4, meta, size=14, color=MUTED)
+        self.text(s, 1.15, 1.5, 6, 0.4, kicker.upper(), size=16, color=CYAN, bold=True)
+        self.text(s, 1.15, 1.95, 6.1, 2.1, title, size=46, bold=True)
+        self.text(s, 1.15, 4.15, 5.8, 1.5, subtitle, size=21, color=MUTED)
+        self.text(s, 1.15, 6.5, 6, 0.4, meta, size=14, color=MUTED)
         return self.done(s, notes, footer=False)
 
-    def image_slide(self, tag, title, img, img_w, img_h, caption=None, notes=None, tagcolor=CYAN):
+    def image_slide(self, tag, title, img, img_w, img_h, caption=None, notes=None, tagcolor=CYAN, photo=None, lead=False):
         s = self._blank(); self._chrome(s, tag, title, tagcolor)
-        top = 1.5; avail_h = (4.75 if caption else 5.35); avail_w = 12.13
-        k = min(avail_w / img_w, avail_h / img_h); w, h = img_w * k, img_h * k
-        self.rect(s, (SLIDE_W - w)/2 - 0.04, top - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
-        self.picture(s, img, (SLIDE_W - w)/2, top, w=w, h=h)
-        if caption: self.text(s, 0.82, top + h + 0.22, 11.7, 0.5, caption, size=17, color=MUTED, align="c")
+        top = 1.5
+        if photo and lead:        # analogy slide: the photo leads, the mapping card sits beside it
+            pw = 6.4 if img_w / img_h < 1.3 else 4.6
+            self.photo(s, photo, 0.6, top, pw, 4.75)
+            x = 0.6 + pw + 0.28; k = min((12.73 - x) / img_w, 4.75 / img_h); w, h = img_w * k, img_h * k
+            self.picture(s, img, x, top, w=w, h=h)
+            if caption: self.text(s, 0.6, top + 4.75 + 0.45, 12.13, 0.5, caption, size=17, color=MUTED)
+            return self.done(s, notes)
+        avail_h = (4.75 if caption else 5.35); avail_w = 8.35 if photo else 12.13
+        k = min(avail_w / img_w, avail_h / img_h); w, h = img_w * k, img_h * k; x = 0.6 if photo else (SLIDE_W - w) / 2
+        self.rect(s, x - 0.04, top - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
+        self.picture(s, img, x, top, w=w, h=h)
+        if photo: self.photo(s, photo, 9.3, top, 3.43, 3.9)
+        if caption: self.text(s, 0.6 if photo else 0.82, top + h + 0.22, (8.35 if photo else 11.7), 0.9 if photo else 0.5, caption, size=17, color=MUTED, align="l" if photo else "c")
         return self.done(s, notes)
 
     def code_slide(self, tag, title, code, source, highlight=None, annotations=None, notes=None, size=20, tagcolor=CYAN, lh=None, wide=False):
@@ -153,7 +174,7 @@ class Deck:
             for i, (text, col) in enumerate(anns):
                 ax = 0.6 + i * (aw + gap)
                 self.rect(s, ax, ay, aw, h, fill=NAVY_2, line=col, radius=0.08, lw=1.5); self.rect(s, ax, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
-                self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=14, color=WHITE)
+                self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=14, color=INK)
             if ay + h > 6.95: self.warnings.append(f"slide {len(self.slides)}: wide code + notes run to y={ay+h:.2f}in")
             return self.done(s, notes)
         ax, aw = 8.65, 4.08; ay = top
@@ -161,7 +182,7 @@ class Deck:
             h = 0.28 + 0.27 * (len(text) // 34 + 1)
             self.rect(s, ax, ay, aw, h, fill=NAVY_2, line=col, radius=0.08, lw=1.5)
             self.rect(s, ax, ay + 0.1, 0.07, h - 0.2, fill=col, radius=0.5)
-            self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=15, color=WHITE)
+            self.text(s, ax + 0.25, ay + 0.1, aw - 0.4, h - 0.15, text, size=15, color=INK)
             ay += h + 0.16
         return self.done(s, notes)
 
@@ -187,13 +208,17 @@ class Deck:
             self.text(s, 8.9, ay + 0.1, 3.7, h - 0.15, t, size=15); ay += h + 0.16
         return self.done(s, notes)
 
-    def concept_slide(self, tag, title, bullets, img=None, img_w=None, img_h=None, notes=None, tagcolor=CYAN):
+    def concept_slide(self, tag, title, bullets, img=None, img_w=None, img_h=None, notes=None, tagcolor=CYAN, photo=None):
         s = self._blank(); self._chrome(s, tag, title, tagcolor)
         if img:
-            k = min(6.5 / img_w, 5.2 / img_h); w, h = img_w * k, img_h * k
-            self.rect(s, 12.73 - w - 0.04, 1.55 - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
-            self.picture(s, img, 12.73 - w, 1.55, w=w, h=h)
-            bw = 5.35
+            k = min(6.0 / img_w, (3.2 if photo else 5.2) / img_h); w, h = img_w * k, img_h * k; x = 12.73 - w
+            self.rect(s, x - 0.04, 1.55 - 0.04, w + 0.08, h + 0.08, fill=None, line=NAVY_3, radius=0.02)
+            self.picture(s, img, x, 1.55, w=w, h=h)
+            if photo:
+                py = 1.55 + h + 0.22; self.photo(s, photo, 12.73 - 6.0, py, 6.0, min(2.0, 6.62 - py))
+            bw = 5.35 if not photo else 5.9
+        elif photo:
+            self.photo(s, photo, 12.73 - 5.4, 1.55, 5.4, 4.9); bw = 6.1
         else: bw = 12.13
         import math
         def _layout(size):
@@ -216,9 +241,9 @@ class Deck:
     def mistakes_slide(self, tag, title, pairs, notes=None):
         s = self._blank(); self._chrome(s, tag, title, RED); y = 1.65
         for wrong, right in pairs:
-            self.rect(s, 0.6, y, 5.85, 1.45, fill="2A1730", line=RED, radius=0.08); self.text(s, 0.85, y + 0.14, 0.4, 0.4, "✗", size=26, color=RED, bold=True)
+            self.rect(s, 0.6, y, 5.85, 1.45, fill="FDECEC", line=RED, radius=0.08); self.text(s, 0.85, y + 0.14, 0.4, 0.4, "✗", size=26, color=RED, bold=True)
             self.text(s, 1.3, y + 0.17, 4.95, 1.2, wrong, size=17); self.text(s, 6.5, y + 0.45, 0.4, 0.5, "→", size=26, color=MUTED, align="c")
-            self.rect(s, 6.88, y, 5.85, 1.45, fill="0F2A2A", line=GREEN, radius=0.08); self.text(s, 7.13, y + 0.14, 0.4, 0.4, "✓", size=26, color=GREEN, bold=True)
+            self.rect(s, 6.88, y, 5.85, 1.45, fill="E8F6EE", line=GREEN, radius=0.08); self.text(s, 7.13, y + 0.14, 0.4, 0.4, "✓", size=26, color=GREEN, bold=True)
             self.text(s, 7.58, y + 0.17, 4.95, 1.2, right, size=17); y += 1.65
         return self.done(s, notes)
 
