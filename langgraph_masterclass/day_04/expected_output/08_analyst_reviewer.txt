@@ -1,0 +1,5 @@
+  analyst: used fit_half_life, lookup_reference, convert_units
+  reviewer: REVISE (add the one-sigma uncertainty and the unit (+/- ... s))
+  analyst: used fit_half_life, lookup_reference, convert_units
+  reviewer: APPROVE
+final answer: Half-life 157.55 +/- 2.67 s (2.6258 min); closest reference Ba-137m: 153.1 s.

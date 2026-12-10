@@ -41,3 +41,21 @@ def test_exercise_solution_filters_profanity():
     assert out["messages"][-1].content == "Please keep it polite."
     ok = s.graph.invoke({"messages": [HumanMessage("Hi, my name is Bo")]})
     assert "Bo" in ok["messages"][-1].content
+
+def test_decay_pipeline_reports_a_rate_with_uncertainty():
+    m = load("labs/05_decay_pipeline.py")
+    out = m.graph.invoke(m.start())
+    assert len(out["counts"]) == 60 and out["rate_err_cps"] > 0
+    assert abs(out["rate_cps"] - 13.77) < 0.01 and "counts/s" in out["report"]
+
+def test_decay_pipeline_nodes_return_partial_updates():
+    m = load("labs/05_decay_pipeline.py")
+    assert set(m.subtract_background({"counts": [40, 30], "background_cps": 3.0, "interval_s": 10.0})) == {"net"}
+
+def test_outlier_solution_drops_only_the_glitch():
+    s = load("instructor/solutions/ex2_outlier_filter.py"); lab = load("labs/05_decay_pipeline.py")
+    from common import decay
+    clean = s.graph.invoke(lab.start())
+    glitch = s.graph.invoke(lab.start(decay.RUN1_GLITCH))
+    assert clean["dropped"] == [] and glitch["dropped"] == [70.0]
+    assert abs(glitch["rate_cps"] - clean["rate_cps"]) < 0.3

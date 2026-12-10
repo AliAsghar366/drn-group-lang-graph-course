@@ -61,3 +61,56 @@ def test_exercise_solution_edit_on_approval():
     s = load("instructor/solutions/ex1_approve_with_edits.py"); g = s.build(); cfg = {"configurable": {"thread_id": "e"}}
     g.invoke({"request": "transfer 500", "action": {}, "result": ""}, cfg)
     assert "transferred 250" in g.invoke(Command(resume={"approved": True, "arg": "250"}), cfg)["result"]
+
+def _notebook():
+    m = load("labs/08_lab_notebook_signoff.py")
+    work, store, graph = m.setup()
+    return m, work, store, graph
+
+def test_notebook_pauses_before_publishing_and_publishes_once_on_approval():
+    from langgraph.types import Command
+    m, work, store, graph = _notebook()
+    results, cfg = work / "t.csv", {"configurable": {"thread_id": "r1"}}
+    paused = graph.invoke(m.new_run(results), cfg, version="v2")
+    assert not results.exists() and paused.interrupts[0].value["half_life_s"] > 0       # nothing published yet
+    done = graph.invoke(Command(resume={"decision": "approve", "comment": "ok"}), cfg, version="v2")
+    assert done.value["status"] == "published" and results.read_text().count("\n") == 1
+
+def test_notebook_reject_publishes_nothing():
+    from langgraph.types import Command
+    m, work, store, graph = _notebook()
+    results, cfg = work / "t.csv", {"configurable": {"thread_id": "r2"}}
+    graph.invoke(m.new_run(results), cfg, version="v2")
+    graph.invoke(Command(resume={"decision": "reject"}), cfg, version="v2")
+    assert not results.exists()
+
+def test_notebook_reads_calibration_from_store_and_survives_restart():
+    from langgraph.types import Command
+    m, work, store, graph = _notebook()
+    cfg = {"configurable": {"thread_id": "r3"}}
+    graph.invoke(m.new_run(work / "t.csv"), cfg, version="v2")
+    assert graph.get_state(cfg).values["efficiency"] == 0.25
+    reopened = m.build(work / "notebook.db", store)                                   # a 'restart': new graph, same file
+    assert reopened.get_state(cfg).next == ("sign_off",)
+    assert reopened.invoke(Command(resume={"decision": "approve"}), cfg, version="v2").value["status"] == "published"
+
+def test_notebook_replay_reproduces_the_fit():
+    m, work, store, graph = _notebook()
+    cfg = {"configurable": {"thread_id": "r4"}}
+    first = graph.invoke(m.new_run(work / "t.csv"), cfg, version="v2").interrupts[0].value
+    before_fit = next(s for s in graph.get_state_history(cfg) if s.next == ("fit",))
+    again = graph.invoke(None, before_fit.config, version="v2").interrupts[0].value
+    assert again["half_life_s"] == first["half_life_s"]
+
+def test_exercise_drift_warning_across_runs():
+    from langgraph.types import Command
+    s = load("instructor/solutions/ex2_drift_warning.py")
+    work, store, _ = s.lab.setup()
+    g = s.build(work / "nb2.db", store)
+    a, b = {"configurable": {"thread_id": "a"}}, {"configurable": {"thread_id": "b"}}
+    first = g.invoke(s.lab.new_run(work / "t.csv"), a, version="v2").interrupts[0].value
+    assert first["previous"] is None
+    g.invoke(Command(resume={"decision": "approve"}), a, version="v2")
+    second = g.invoke(s.lab.new_run(work / "t.csv"), b, version="v2").interrupts[0].value
+    assert second["previous"] == first["half_life_s"] and second["warning"] is False
+    assert s.disagrees(200.0, 3.0, first["half_life_s"], first["sigma_s"]) is True

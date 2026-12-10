@@ -1,0 +1,26 @@
+ran: load
+ran: subtract_background
+ran: summarise
+ran: report
+60 bins, mean net rate 13.77 +/- 0.17 counts/s
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+	__start__([<p>__start__</p>]):::first
+	load(load)
+	subtract_background(subtract_background)
+	summarise(summarise)
+	report(report)
+	__end__([<p>__end__</p>]):::last
+	__start__ --> load;
+	load --> subtract_background;
+	subtract_background --> summarise;
+	summarise --> report;
+	report --> __end__;
+	classDef default fill:#f2f0ff,line-height:1.2
+	classDef first fill-opacity:0
+	classDef last fill:#bfb6fc
+

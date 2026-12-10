@@ -1,0 +1,6 @@
+evaluators : {'within_3_sigma': '93%', 'has_unit': '100%', 'has_uncertainty': '100%', 'right_route': '100%'}
+score      : 0.983 | gate passes: True
+after the 'refactor' (background per second, not per bin):
+evaluators : {'within_3_sigma': '33%', 'has_unit': '100%', 'has_uncertainty': '100%', 'right_route': '100%'}
+score      : 0.833 | gate passes: False
+schema rejects a result in minutes: literal_error

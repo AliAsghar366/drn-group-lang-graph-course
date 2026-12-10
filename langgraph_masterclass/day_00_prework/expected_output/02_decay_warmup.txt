@@ -1,0 +1,4 @@
+first counts   : [398, 390, 346, 359, 316, 299]
+plain polyfit  : 157.2 s
+course helper  : 155.63 +/- 5.16 s (true 153.1 s)
+within 2 sigma : True
