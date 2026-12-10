@@ -33,8 +33,13 @@ def page(title, body_md, cover_sub, name):
     cover = f'<div class="cover"><div class="accent">LANGGRAPH MASTERCLASS</div><h1>{html.escape(title)}</h1><p>{html.escape(cover_sub)}</p><p>Engineering Intelligent Agentic Systems · 7 days · 21 hours · Python · LangGraph 1.2</p></div>'
     h = f"<!doctype html><html><head><meta charset='utf-8'><title>{html.escape(title)}</title><style>{CSS}</style></head><body>{cover}{md(body_md)}</body></html>"
     hp = BUILD / f"{name}.html"; hp.write_text(h)
-    env = dict(os.environ, NODE_PATH=subprocess.check_output(["npm", "root", "-g"], text=True).strip())
     out = OUT / f"{name}.pdf" if name in ("Instructor_Handbook", "Student_Handbook", "Course_Overview") else (DOCS if name in ("Setup_Guide", "Technical_Reference") else ASM) / f"{name}.pdf"
+    if os.environ.get("PDF_ENGINE") == "weasyprint":      # alternative when Playwright's Chromium is unavailable
+        import weasyprint
+        page_css = ("@page { size: A4; margin: 18mm 16mm; @bottom-center { content: 'LangGraph Masterclass · ' counter(page) ' / ' counter(pages);"
+                    " font-size: 8px; color: #667; font-family: Inter, sans-serif; } }")
+        weasyprint.HTML(filename=str(hp)).write_pdf(str(out), stylesheets=[weasyprint.CSS(string=page_css)]); return out
+    env = dict(os.environ, NODE_PATH=subprocess.check_output(["npm", "root", "-g"], text=True).strip())
     subprocess.run(["node", str(R / "tools/course/html2pdf.js"), str(hp), str(out)], check=True, env=env); return out
 
 def day(n): return importlib.import_module(f"content.day{n:02d}"), importlib.import_module(f"content.meta.day{n:02d}")
@@ -96,15 +101,16 @@ def student():
 
 # ------------------------------------------------------------------ quizzes
 def quizzes(answers):
-    L = ["# Daily Quizzes — " + ("Answer Key & Rubrics" if answers else "Student Copy") + "\n", "Each quiz: 8 multiple-choice (1 pt each), 3 short answer (3 pts each), 1 code comprehension (4 pts), 1 debugging (4 pts), 1 practical assignment (10 pts) = **35 points**. Daily quizzes together are 20 % of the course grade.\n" if not answers else
-         "Marking guide: MCQ 1 pt each (8); short answer 3 pts each (1.5 per rubric point listed); code comprehension 4; debugging 4 (2 diagnosis + 2 fix); practical 10 pts using the rubric shown. Total 35 per day.\n"]
+    L = ["# Daily Quizzes — " + ("Answer Key & Rubrics" if answers else "Student Copy") + "\n", "Each quiz: multiple choice (1 pt each), short answer (3 pts each), 1 code comprehension (4 pts), 1 debugging (4 pts), 1 practical assignment (10 pts). Each day shows its total. Daily quizzes together are 20 % of the course grade in a graded course; in a workshop they are ungraded checks.\n"]
+    if answers: L += ["Marking guide: MCQ 1 pt each; short answer 3 pts each (1.5 per rubric point listed); code comprehension 4; debugging 4 (2 diagnosis + 2 fix); practical 10 pts using the rubric shown.\n"]
     for n in range(1, 8):
         m = day(n)[1]; M, Q = m.M, m.Q
         L.append(f"\n# Day {n} Quiz — {M['title']}\n")
-        L.append("## Part A — Multiple choice (8 pts)\n")
+        L.append(f"Total: {len(Q['mcq']) + 3 * len(Q['short']) + 18} points.\n")
+        L.append(f"## Part A — Multiple choice ({len(Q['mcq'])} pts)\n")
         for i, (q, opts, a, why) in enumerate(Q["mcq"], 1):
             L.append(f"**{i}.** {q}\n\n" + "\n".join(f"- {'ABCD'[j]}) {o}" + (" ✅" if answers and j == a else "") for j, o in enumerate(opts)) + (f"\n\n*Why:* {why}\n" if answers else "\n"))
-        L.append("## Part B — Short answer (9 pts)\n")
+        L.append(f"## Part B — Short answer ({3 * len(Q['short'])} pts)\n")
         for i, (q, a, rub) in enumerate(Q["short"], 1):
             L.append(f"**{i}.** {q}\n" + (f"\n> **Model answer:** {a}\n>\n> **Rubric (1.5 pts each):** " + "; ".join(rub) + "\n" if answers else "\n_Your answer:_\n\n\n"))
         L.append("## Part C — Code comprehension (4 pts)\n"); c = Q["code"]

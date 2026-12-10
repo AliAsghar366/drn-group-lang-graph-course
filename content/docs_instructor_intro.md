@@ -13,6 +13,8 @@ Each day chapter gives objectives, a 180-minute plan, lab facilitation notes, mi
 4. Decide your policy for sharing `instructor/solutions/` (recommended: after the lab ends).
 
 ## Running a day
+- **One main lab a day (75 min, pairs).** The other labs are short demos inside the teaching blocks or optional homework; the plan and the optional track are in `docs/TEACHING_PLAN.md` and `docs/OPTIONAL_TRACK.md`.
+- **The running example:** the decay lab assistant (`common/decay.py`). Connect each new idea to it.
 - **Pace:** the time plan is tight. If you are behind, cut the second walk-through, not the lab.
 - **Predict-then-run:** before each *Run it* slide, ask learners to predict the output.
 - **Pairs:** during labs, pair learners; rotate drivers every 15 minutes.

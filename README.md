@@ -55,6 +55,7 @@ python tools/course/build_deck.py 1 2 3 4 5 6 7     # PPTX (prints layout warnin
 (cd presentations/pptx && soffice --headless --convert-to pdf --outdir ../pdf *.pptx)
 python tools/course/build_repo_docs.py              # per-day READMEs + requirements
 python tools/course/build_docs.py                   # handbooks, quizzes, guides
+PDF_ENGINE=weasyprint python tools/course/build_docs.py   # same, without Playwright's Chromium (pip install weasyprint)
 ```
 Slide code is extracted from the tested lab files via `# --8<-- [start:name]` markers, so slides cannot drift from tested code.
 

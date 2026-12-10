@@ -1,7 +1,11 @@
-# Final Capstone Assessment (50 % of the course)
+# Final Capstone Assessment (50 % of a graded course)
 
 ## Brief
-Extend the **Autonomous AI Research and Intelligence System** (`langgraph_masterclass/day_07_capstone/`) and defend your work. You may add **one** of: a new retrieval source, a stricter verifier, a new evaluator plus dataset cases, a second approval level, or a feature of your own (agree it with your instructor).
+Pick one option and defend your work in a 5-minute demo:
+
+1. **Decay identifier** (starter: `day_07_capstone/science_option/decay_identifier.py`): fit a counts file, identify the isotope from reference evidence, and get human approval.
+2. **Literature plus calculation:** add a calculation tool (for example `common.decay.particle_in_box_energy_ev`) to the reference system so the report has a computed section next to evidence and analysis.
+3. **Extend the reference system** (`langgraph_masterclass/day_07_capstone/`). You may add **one** of: a new retrieval source, a stricter verifier, a new evaluator plus dataset cases, a second approval level, or a feature of your own (agree it with your instructor).
 
 ## Non-negotiable requirements
 1. Evidence stays separate from model analysis; every claim cites evidence ids.
