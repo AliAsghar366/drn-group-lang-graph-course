@@ -2,8 +2,6 @@
 
 A complete 7-day (21-hour) course: slides, handbooks, tested labs, quizzes and a capstone. Python 3.11+, **LangGraph 1.2**. Everything runs **offline** — no API key needed.
 
-> *Explain it like the learner is five. Engineer it like the learner is a professional developer.*
-
 ## Quick start
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
