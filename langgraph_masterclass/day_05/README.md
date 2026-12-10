@@ -1,13 +1,13 @@
 # Day 5 — Streaming, Async & Production APIs
 
-**Prerequisites:** Days 1–4; basic familiarity with HTTP and async/await helps.
+**Prerequisites:** Day 4 main lab working. Async is new for most physics students: budget time for it.
 
 ## Objectives
-- Choose a stream mode (values, updates, messages, custom, checkpoints, tasks, debug).
-- Consume version='v2' chunks {type, ns, data}.
-- Emit progress with get_stream_writer.
-- Run graphs asynchronously with ainvoke/astream and prove overlap.
-- Serve a graph with FastAPI: auth, validation, timeouts, SSE streaming.
+- Choose a stream mode: values, updates, messages or custom.
+- Emit progress from inside a node with get_stream_writer.
+- Run graphs with ainvoke, astream and asyncio.gather, and show the runs overlap.
+- Spot a blocking call inside an async node and fix it; explain why async does not speed up CPU-bound numpy work.
+- Optional track: serve a graph with FastAPI and stream progress over HTTP.
 
 ## Run it
 ```bash
@@ -19,13 +19,29 @@ pytest day_05 -q                 # the tested labs
 
 Run a lab: `python labs/<file>.py` (from inside the day folder). Expected output for every lab is in `expected_output/`.
 
-## Labs
+## Main lab (75 minutes, in pairs)
+- `07_monte_carlo_sweep.py` — the decay lab assistant, version 5
+
+## Short labs the instructor demos in the teaching blocks
 - `01_stream_modes.py`
 - `02_token_streaming.py`
 - `03_custom_events.py`
 - `04_async_graph.py`
+
+## Optional (homework or the optional track, see docs/OPTIONAL_TRACK.md)
 - `05_api_demo.py`
-- `05_fastapi_app/`
+- `05_fastapi_app/` (optional track: web API)
+
+## Exercises
+- `exercises/ex1_last_reply_route.py` (optional track: web API)
+
+## Time plan (180 minutes)
+- Recap question and yesterday's exercise: 10 min
+- Teaching block 1: stream modes and custom progress events: 40 min
+- Break: 10 min
+- Teaching block 2: async in plain words, gather, the blocking-call bug: 30 min
+- Main lab in pairs: 75 min
+- Check for understanding, homework, preview: 15 min
 
 ## For students
 - `exercises/` — starter files with `TODO`s (and tests that tell you when you're done).
@@ -47,4 +63,4 @@ uvicorn app:app --port 8000        # then: curl localhost:8000/health
 - **Stream yields nothing** — Check stream_mode and skip empty chunk content.
 
 ## Assignment
-Add a route to the FastAPI app that returns the thread's message history (exercise 1: last-reply route). Add tests for auth, validation and success.
+Run the sweep with source strengths 2 and 5 counts/s. Plot fitted against true half-life and explain in three sentences why the quick log-linear fit is biased at low counts.

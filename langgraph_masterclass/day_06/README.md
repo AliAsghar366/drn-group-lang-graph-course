@@ -1,14 +1,13 @@
 # Day 6 — Testing, Evaluation, Reliability & Security
 
-**Prerequisites:** Days 1–5.
+**Prerequisites:** Day 5 main lab working; the pytest idea from Day 0.
 
 ## Objectives
-- Trace runs with a local collector and know how LangSmith is enabled.
-- Unit-test single nodes and integration-test whole graphs with a scripted model.
-- Build an eval dataset with evaluators and compute a score.
-- Apply a regression gate against a baseline.
-- Validate and repair structured model output with a bounded loop.
-- Apply least privilege and approval against prompt injection.
+- Unit-test a single node and integration-test a whole graph with a scripted model.
+- Build a small evaluation dataset with known answers and score the workflow on it.
+- Gate changes with a stored baseline score (a regression test).
+- Validate structured output (value, uncertainty, unit) with Pydantic and a bounded repair loop.
+- Read a trace to find the node that went wrong.
 
 ## Run it
 ```bash
@@ -20,16 +19,32 @@ pytest day_06 -q                 # the tested labs
 
 Run a lab: `python labs/<file>.py` (from inside the day folder). Expected output for every lab is in `expected_output/`.
 
-## Labs
+## Main lab (75 minutes, in pairs)
+- `09_evaluate_decay_assistant.py` — the decay lab assistant, version 6
+
+## Short labs the instructor demos in the teaching blocks
 - `00_unreliable_agent.py`
-- `01_tracing.py`
 - `02_unit_tests/`
 - `03_integration_tests/`
 - `04_eval_dataset.py`
 - `05_regression.py`
 - `06_retry_and_validation.py`
-- `07_injection_defense.py`
+- `01_tracing.py`
+
+## Optional (homework or the optional track, see docs/OPTIONAL_TRACK.md)
+- `07_injection_defense.py` (optional track: security)
 - `08_fix_the_agent.py`
+
+## Exercises
+- `exercises/ex1_blocked_evaluator.py` (support agent, optional)
+
+## Time plan (180 minutes)
+- Recap question and yesterday's exercise: 10 min
+- Teaching block 1: the test pyramid, node and graph tests, evaluation: 40 min
+- Break: 10 min
+- Teaching block 2: regression gate, structured output, reading a trace: 30 min
+- Main lab in pairs: 75 min
+- Check for understanding, homework, preview: 15 min
 
 ## For students
 - `exercises/` — starter files with `TODO`s (and tests that tell you when you're done).
@@ -44,4 +59,4 @@ Run a lab: `python labs/<file>.py` (from inside the day folder). Expected output
 - **LangSmith traces missing** — Set LANGSMITH_TRACING and LANGSMITH_API_KEY via environment (illustrative here; not tested offline).
 
 ## Assignment
-Write a new evaluator (exercise 1: blocked_evaluator) that checks dangerous tools are blocked and raise the dataset by two cases. Show the gate still passes.
+Add three test cases to the decay evaluation set (a very weak source, a very long half-life, data in the wrong order) and one evaluator of your own. Show the gate result and justify any change to the baseline.

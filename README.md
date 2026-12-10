@@ -1,13 +1,16 @@
 # LangGraph Masterclass — Engineering Intelligent Agentic Systems
 
-A complete 7-day (21-hour) course: slides, handbooks, tested labs, quizzes and a capstone. Python 3.11+, **LangGraph 1.2**. Everything runs **offline** — no API key needed.
+A complete 7-day (21-hour) course, plus a self-paced Day 0: slides, handbooks, tested labs, quizzes and a capstone. Python 3.11+, **LangGraph 1.2**. Everything runs **offline** — no API key needed.
+
+The course is built for introductory to intermediate learners, including scientists who are new to programming agents. All week you build one **virtual lab assistant** for radioactive-decay data; each day adds one LangGraph idea to it. See [`docs/TEACHING_PLAN.md`](docs/TEACHING_PLAN.md).
 
 ## Quick start
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cd langgraph_masterclass && pytest -q                  # 107 tests
-python day_01/labs/01_hello_graph.py
+cd langgraph_masterclass && pytest -q                  # 142 tests
+python day_00_prework/labs/03_setup_check.py         # every line should say OK
+python day_01/labs/05_decay_pipeline.py
 ```
 Full instructions: [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) (PDF: `docs/Setup_Guide.pdf`).
 
@@ -18,6 +21,8 @@ Full instructions: [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) (PDF: `docs/Setu
 | `presentations/pdf/` | the same decks as PDF |
 | `handbooks/` | `Instructor_Handbook.pdf`, `Student_Handbook.pdf`, `Course_Overview.pdf` |
 | `assessments/` | `Quizzes_Student.pdf`, `Quiz_Answer_Key.pdf` (answers + rubrics), `Final_Capstone_Assessment.pdf` |
+| `langgraph_masterclass/day_00_prework` | self-paced setup, Python refresher and decay warm-up |
+| `langgraph_masterclass/common/decay.py`, `common/data/` | the running science example: simulation, fits, reference half-lives, datasets |
 | `langgraph_masterclass/day_01 … day_06` | `labs/`, `exercises/`, `instructor/solutions/`, `expected_output/`, `notebooks/`, `tests/`, README |
 | `langgraph_masterclass/day_07_capstone/` | Autonomous AI Research & Intelligence System (+ ARCHITECTURE, DEMO_GUIDE, TESTING) |
 | `docs/` | Setup guide, technical reference (md + PDF), planning documents (`docs/phase1/`) |
@@ -26,18 +31,21 @@ Full instructions: [`docs/SETUP_GUIDE.md`](docs/SETUP_GUIDE.md) (PDF: `docs/Setu
 | `assets/` | SVG sources and rendered PNG diagrams/illustrations |
 
 ## The seven days
-| Day | Theme | Lab |
+| Day | Theme | Main lab: the decay lab assistant |
 |---|---|---|
-| 1 | Architecture & Foundations | Stateful conversational graph |
-| 2 | Advanced Graph Construction & Control Flow | Multi-path research workflow |
-| 3 | Persistence, Memory & Human-in-the-Loop | Approval assistant |
-| 4 | Tools, Agents & Multi-Agent Systems | Research team with review loop |
-| 5 | Streaming, Async & Production APIs | Streaming FastAPI service |
-| 6 | Testing, Evaluation, Reliability & Security | Fix the unreliable agent |
-| 7 | Capstone | Autonomous AI Research & Intelligence System |
+| 0 | Pre-work (self-paced) | Setup check, Python refresher, first half-life fit |
+| 1 | Graphs, state and your first workflow | Load counts, subtract background, report a rate |
+| 2 | Branching, parallel work and loops | Fit three models in parallel, measure until precise |
+| 3 | Memory, reproducibility and human approval | Lab notebook per run, sign-off before publishing, replay |
+| 4 | Tools and teams of agents | Analyst with tools, reviewer that hands work back |
+| 5 | Long runs, progress and parallel experiments | Monte Carlo sweep with live progress |
+| 6 | Testing and evaluating scientific agents | Known-answer evaluation and a regression gate |
+| 7 | Capstone | Scientific question assistant (or extend the reference research system) |
+
+Web API, deployment and security labs are kept as an optional track: [`docs/OPTIONAL_TRACK.md`](docs/OPTIONAL_TRACK.md). Defaults for open decisions (format, audience, grading): [`docs/COURSE_DECISIONS.md`](docs/COURSE_DECISIONS.md).
 
 ## Assessment
-Daily quizzes **20 %** · practical assignments **30 %** · capstone **50 %**.
+Default for a workshop: ungraded daily checks and a capstone demo. For a certificate course: daily quizzes **20 %** · practical assignments **30 %** · capstone **50 %**.
 
 ## Rebuilding the materials (maintainers)
 ```bash
