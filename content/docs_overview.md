@@ -15,7 +15,7 @@ Introductory to intermediate learners, including physics and other science stude
 - Build tool-using agents, subgraphs, handoffs and supervisor teams.
 - Stream progress from long runs and run many experiments at once with async (serving a graph behind FastAPI is an optional track).
 - Test, trace, evaluate and secure agents; gate changes with regression checks.
-- Deliver a capstone: an **Autonomous AI Research and Intelligence System** whose report keeps retrieved evidence separate from model analysis.
+- Deliver a capstone: a **scientific question assistant** (or an extension of the reference research system) whose report keeps computed results, retrieved evidence and model analysis apart.
 
 ## Schedule
 | Day | Theme | Main lab (the decay lab assistant) | Slides |
