@@ -17,20 +17,22 @@ DATASETS = {"ba137m_run1": decay.RUN1}
 # --8<-- [start:tools]
 @tool
 def fit_half_life(dataset: str, background_cps: float) -> str:
-    """Fit an exponential to a counts dataset after subtracting the background (counts/s).
-    Returns the half-life in seconds with its one-sigma uncertainty."""
+    """Fit an exponential to a counts dataset after subtracting the background
+    (counts/s). Returns the half-life in seconds with its 1-sigma uncertainty."""
     times, counts = decay.read_csv(DATASETS[dataset])
     r = decay.fit_exponential(times, counts, background_counts=background_cps * 10.0)
     return f"{r['half_life_s']} +/- {r['sigma_s']} s"
 
 @tool
 def lookup_reference(half_life_s: float) -> str:
-    """Return the reference isotope whose accepted half-life (seconds) is closest to the given value."""
+    """Return the reference isotope whose half-life (s) is closest to the value."""
     name, ref = decay.nearest_isotope(half_life_s)
     return f"{name}: {ref} s"
 
+Unit = Literal["s", "min", "h"]
+
 @tool
-def convert_units(value: float, from_unit: Literal["s", "min", "h"], to_unit: Literal["s", "min", "h"]) -> float:
+def convert_units(value: float, from_unit: Unit, to_unit: Unit) -> float:
     """Convert a time between seconds (s), minutes (min) and hours (h)."""
     factor = {"s": 1, "min": 60, "h": 3600}
     return round(value * factor[from_unit] / factor[to_unit], 4)
@@ -80,22 +82,26 @@ def analyst_node(state: Team) -> Command[Literal["reviewer"]]:
 
 # --8<-- [start:reviewer]
 def review(answer: str) -> str:
-    """Rules a referee would apply. Returns '' when the answer passes, else what to fix."""
+    """Rules a referee would apply: '' when the answer passes, else what to fix."""
     m = re.search(r"Half-life ([\d.]+) \+/- ([\d.]+) s", answer)
     if not m:
         return "add the one-sigma uncertainty and the unit (+/- ... s)"
     value, sigma = float(m.group(1)), float(m.group(2))
     ref = float(re.search(r"reference [\w-]+: ([\d.]+) s", answer).group(1))
     if decay.pull(value, sigma, ref) > 3:
-        return f"result is more than 3 sigma from the reference; check the background"
+        return "result is more than 3 sigma from the reference; check the background"
     return ""
+# --8<-- [end:reviewer]
 
+# --8<-- [start:handback]
 def reviewer_node(state: Team) -> Command[Literal["analyst", "__end__"]]:
     problem = review(state["answer"])
-    if problem and state["revisions"] < 3:
-        return Command(goto="analyst", update={"note": problem, "trail": [f"reviewer: REVISE ({problem})"]})   # hand back
-    return Command(goto=END, update={"trail": ["reviewer: APPROVE" if not problem else "reviewer: giving up after 3 tries"]})
-# --8<-- [end:reviewer]
+    if problem and state["revisions"] < 3:                       # hand back, with a note
+        return Command(goto="analyst",
+                       update={"note": problem, "trail": [f"reviewer: REVISE ({problem})"]})
+    verdict = "APPROVE" if not problem else "giving up after 3 tries"
+    return Command(goto=END, update={"trail": [f"reviewer: {verdict}"]})
+# --8<-- [end:handback]
 
 
 graph = (StateGraph(Team).add_node("analyst", analyst_node).add_node("reviewer", reviewer_node)

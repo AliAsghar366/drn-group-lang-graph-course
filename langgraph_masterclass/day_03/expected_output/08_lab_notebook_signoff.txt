@@ -1,4 +1,4 @@
-paused for sign-off: {'question': 'Publish this result to the group table?', 'half_life_s': 157.55, 'sigma_s': 2.67, 'activity_bq': 150.4}
+paused for sign-off: {'question': 'Publish to the group table?', 'half_life_s': 157.55, 'sigma_s': 2.67, 'activity_bq': 150.4}
 run 1 status       : published
 run 2 decision     : reject
 group table        : ba137m_run1.csv,157.55,2.67,checked by AA

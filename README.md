@@ -8,7 +8,7 @@ The course is built for introductory to intermediate learners, including scienti
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cd langgraph_masterclass && pytest -q                  # 142 tests
+cd langgraph_masterclass && pytest -q                  # 143 tests
 python day_00_prework/labs/03_setup_check.py         # every line should say OK
 python day_01/labs/05_decay_pipeline.py
 ```

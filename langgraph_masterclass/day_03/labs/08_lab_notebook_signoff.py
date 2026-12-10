@@ -43,16 +43,18 @@ def fit(run: Run) -> dict:
 
 # --8<-- [start:signoff]
 def sign_off(run: Run) -> dict:
-    answer = interrupt({"question": "Publish this result to the group table?",       # PAUSE: saved, returns to caller
-                        "half_life_s": run["half_life_s"], "sigma_s": run["sigma_s"], "activity_bq": run["activity_bq"]})
-    return {"decision": answer["decision"], "comment": answer.get("comment", "")}  # nothing irreversible here
+    answer = interrupt({"question": "Publish to the group table?",   # PAUSE
+                        "half_life_s": run["half_life_s"], "sigma_s": run["sigma_s"],
+                        "activity_bq": run["activity_bq"]})
+    return {"decision": answer["decision"], "comment": answer.get("comment", "")}
 
 def after_sign_off(run: Run) -> str:
     return "publish" if run["decision"] == "approve" else END
 
-def publish(run: Run) -> dict:                                                   # the side effect: AFTER approval,
-    with open(run["results_csv"], "a", newline="") as f:                         # in its own node
-        csv.writer(f).writerow([pathlib.Path(run["path"]).name, run["half_life_s"], run["sigma_s"], run["comment"]])
+def publish(run: Run) -> dict:                # the side effect, AFTER approval
+    row = [pathlib.Path(run["path"]).name, run["half_life_s"], run["sigma_s"], run["comment"]]
+    with open(run["results_csv"], "a", newline="") as f:
+        csv.writer(f).writerow(row)
     return {"status": "published"}
 # --8<-- [end:signoff]
 

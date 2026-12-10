@@ -38,10 +38,10 @@ def take_data(run: Run) -> dict:
 # --8<-- [start:gate]
 def quality_gate(run: Run):
     if len(run["counts"]) < 10 or sum(run["counts"]) == 0:
-        return "request_more_data"                                          # poor data: a different path
-    bg = run["background_cps"] * run["interval_s"]
-    return [Send("fit", {"model": m, "times": run["times"], "counts": run["counts"], "bg": bg, "round": run["rounds"]})
-            for m in MODELS]                                                # good data: one worker per model
+        return "request_more_data"              # poor data: another path
+    job = {"times": run["times"], "counts": run["counts"], "round": run["rounds"],
+           "bg": run["background_cps"] * run["interval_s"]}
+    return [Send("fit", {**job, "model": m}) for m in MODELS]   # one worker each
 # --8<-- [end:gate]
 
 

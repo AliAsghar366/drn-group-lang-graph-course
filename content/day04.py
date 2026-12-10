@@ -66,3 +66,33 @@ DAY = dict(n=4, dir="day_04", file="Tools_Agents_MultiAgent", label="Day 4 · To
  quiz("Knowledge check", "Four questions", [("What does the model read to choose a tool?", ["source code", "name + docstring + schema", "logs", "state"]), ("Tool raises with default ToolNode…", ["run crashes", "auto-retry", "ignored", "fallback"]), ("create_react_agent is…", ["recommended", "deprecated", "async only", "a node"]), ("Supervisor pattern's main win?", ["speed", "context isolation", "no LLM", "cheaper"])], "Answers: B, A, B, B."),
  recap("Recap", "What you can now do", ["Define tools the model can choose", "Build the ReAct loop and use create_agent", "Compose subgraphs", "Hand off and supervise agents safely"], "Day 5: streaming,\nasync and APIs", "Homework: exercise 1 and the quiz."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 21 slides, one main lab; Command moved here from Day 2. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ *_K(1, 2, 3, 4, 9, 10, 11, 14),
+ code("Code", "Command: update state and choose the next node in one return", "04a_command_basics.py:node",
+      [("Command(update=..., goto=...) does both jobs.", "c"), ("Annotate the return with Command[Literal[...]].", "b"), ("Don't also add a fixed edge from this node.", "r")],
+      notes="Moved from Day 2: it makes more sense next to handoffs between agents."),
+ out("Run it", "Command in action", "python 04a_command_basics.py", "04a_command_basics.txt", [("Small amounts route to auto-approval.", "g"), ("Large amounts route to a human.", "a")], "Ask: how would this look with a conditional edge instead?"),
+ *_K(22, 25, 26, 34),
+ code("Main lab", "Three tools from your own analysis code", "08_analyst_reviewer.py:tools[0:13]",
+      [("The docstring is what the model reads.", "c"), ("Type hints become the argument schema.", "b"), ("Your code runs the tool, never the model.", "g")],
+      notes="Ask: what goes wrong if the docstring says 'does stuff'?"),
+ code("Main lab", "The reviewer hands work back with Command", "08_analyst_reviewer.py:handback",
+      [("Rules a referee would apply: unit, uncertainty, agreement.", "c"), ("Command(goto='analyst') hands back with a note.", "a"), ("Three tries at most: every loop needs a stop rule.", "r")],
+      notes="The reviewer is a rule here; on Day 6 we evaluate such checks properly."),
+ out("Run it", "Revise once, then approve", "python 08_analyst_reviewer.py", "08_analyst_reviewer.txt",
+     [("The first draft forgot the uncertainty.", "r"), ("The reviewer sent it back with a note.", "a"), ("The revision passes every rule.", "g")], "Point out the scripted policy stands in for an LLM: a real model would choose the tools itself."),
+ lab("Main lab · 75 min", "An analyst with tools and a reviewer", ["Run 08_analyst_reviewer.py and read the trail", "Make the reviewer stricter: within 2 sigma", "Print the tool schemas the model sees", "Exercise 2: a particle-in-a-box tool"],
+     ["labs/08_analyst_reviewer.py", "exercises/ex2_box_energy_tool.py"], ["pytest day_04 -q passes", "You can say who runs a tool", "Your tool's schema has n and width_nm"],
+     "Subgraphs (lab 04) and the research team (lab 07) are optional practice."),
+ quiz("Check for understanding", "Three questions", [("Who runs the tool?", ["the model", "your code", "the reviewer", "LangSmith"]), ("A vague docstring causes…", ["nothing", "wrong or missing tool choices", "a compile error", "faster runs"]),
+      ("When does one agent beat a team?", ["never", "when the task is small and linear", "always", "with tools"])], "Answers: B, B, B."),
+ challenge("Homework", "A quantum tool", "Write box_energy_ev(n, width_nm) with @tool and a clear docstring, and a reviewer rule: E2/E1 must equal 4.", "Use common.decay.particle_in_box_energy_ev; convert nm to m.", "day_04/exercises/ex2_box_energy_tool.py",
+      "Solution: instructor/solutions/ex2_box_energy_tool.py."),
+ recap("Recap", "What you can now do", ["Turn functions into tools", "Build the agent loop by hand and with create_agent", "Hand work over with Command", "Use a supervisor and subagents", "Give every loop a stop rule"],
+       "Day 5: long runs,\nprogress and\nparallel sweeps", "Preview: tomorrow the assistant runs a 40-job Monte Carlo sweep with live progress."),
+]

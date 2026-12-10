@@ -51,4 +51,4 @@ Default for a workshop: ungraded daily checks plus the capstone demo. For a cert
 | Final capstone project | **50 %** |
 
 ## Honest scope statement
-All labs and tests run offline and were executed in the build environment (142 automated tests in total, 22 of them for the capstone). **Live-LLM mode and LangSmith cloud upload were not exercised** (no credentials); they are documented as optional and illustrative. Capstone evidence comes from *recorded real responses* of Wikipedia, arXiv and Crossref; a live retrieval mode exists but is not part of the automated tests.
+All labs and tests run offline and were executed in the build environment (143 automated tests in total, 23 of them for the capstone). **Live-LLM mode and LangSmith cloud upload were not exercised** (no credentials); they are documented as optional and illustrative. Capstone evidence comes from *recorded real responses* of Wikipedia, arXiv and Crossref; a live retrieval mode exists but is not part of the automated tests.

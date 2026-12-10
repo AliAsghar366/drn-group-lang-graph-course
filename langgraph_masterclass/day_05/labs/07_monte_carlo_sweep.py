@@ -58,9 +58,10 @@ async def main() -> None:
     n = len(HALF_LIVES) * len(STRENGTHS)
     start, seen, final = time.perf_counter(), 0, None
     # --8<-- [start:stream]
-    async for chunk in graph.astream({"results": [], "table": []}, stream_mode=["custom", "values"], version="v2"):
+    modes = ["custom", "values"]                       # progress events + the final state
+    async for chunk in graph.astream({"results": [], "table": []}, stream_mode=modes, version="v2"):
         if chunk["type"] == "custom":
-            seen += 1                                           # a real UI would move a progress bar here
+            seen += 1                                  # a real UI would move a progress bar
         else:
             final = chunk["data"]
     # --8<-- [end:stream]

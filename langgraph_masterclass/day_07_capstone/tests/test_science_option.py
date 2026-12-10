@@ -23,3 +23,9 @@ def test_nothing_is_published_without_approval():
 def test_wrong_background_ends_in_insufficient_evidence_not_a_guess():
     cfg, out = _run("t4", background_cps=12.0)              # subtracting far too much distorts the half-life
     assert out.value["status"] == "insufficient_evidence" and out.interrupts == ()
+
+def test_science_option_output_matches_expected():
+    import pathlib, subprocess, sys
+    root = pathlib.Path(__file__).resolve().parents[1]
+    out = subprocess.run([sys.executable, "-m", "science_option.decay_identifier"], cwd=root, capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0 and out.stdout == (root / "expected_output/05_science_option.txt").read_text()

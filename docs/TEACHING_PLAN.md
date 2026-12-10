@@ -37,3 +37,10 @@ Each deck now has 14 to 21 slides (133 in total, down from 232). The full 12-ste
 
 ## Checks for understanding
 Each deck ends with a knowledge check, and each day's quiz (`content/meta/dayNN.py`, `Q`) has two new questions on the decay lab.
+
+## Still to rebuild
+The handbook, quiz and capstone PDFs (`handbooks/`, `assessments/`) still show the original course. Their sources are updated (`content/meta/`, `content/docs_*.md`); rebuild them on a machine with Playwright's Chromium:
+```bash
+pip install -r requirements-build.txt
+python tools/course/build_docs.py
+```

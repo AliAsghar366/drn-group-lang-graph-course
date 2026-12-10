@@ -1,0 +1,7 @@
+1. Computed (our code, from the data)
+   half-life 157.55 +/- 2.67 s, chi2_red 1.21, 60 bins
+2. Retrieved evidence (verbatim reference values)
+   [e1] Ba-137m: 153.1 s — Course reference table (ENSDF values, rounded) — common/decay.py
+3. Analysis (interpretation, cites evidence ids)
+   The measured half-life is consistent with Ba-137m [e1], 1.67 sigma from its accepted value.
+status: published

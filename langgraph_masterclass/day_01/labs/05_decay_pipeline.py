@@ -20,23 +20,23 @@ class Run(TypedDict):
 # --8<-- [end:state]
 
 # --8<-- [start:nodes]
-def load(run: Run) -> dict:
+def load(run: Run) -> dict:                      # partial update: only its own keys
     times, counts = decay.read_csv(run["path"])
-    return {"times": times, "counts": counts}              # a partial update: only the keys this node owns
+    return {"times": times, "counts": counts}
 
 def subtract_background(run: Run) -> dict:
-    bg = run["background_cps"] * run["interval_s"]         # background counts per bin
+    bg = run["background_cps"] * run["interval_s"]   # counts per bin
     return {"net": [c - bg for c in run["counts"]]}
 
 def summarise(run: Run) -> dict:
     total_time = len(run["counts"]) * run["interval_s"]
     rate = sum(run["net"]) / total_time
-    err = math.sqrt(sum(run["counts"])) / total_time       # Poisson: sigma(N) = sqrt(N)
+    err = math.sqrt(sum(run["counts"])) / total_time  # Poisson: sqrt(N)
     return {"rate_cps": round(rate, 2), "rate_err_cps": round(err, 2)}
+# --8<-- [end:nodes]
 
 def report(run: Run) -> dict:
     return {"report": f"{len(run['counts'])} bins, mean net rate {run['rate_cps']} +/- {run['rate_err_cps']} counts/s"}
-# --8<-- [end:nodes]
 
 # --8<-- [start:graph]
 graph = (StateGraph(Run)

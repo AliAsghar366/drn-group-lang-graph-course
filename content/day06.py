@@ -55,3 +55,30 @@ DAY = dict(n=6, dir="day_06", file="Testing_Evaluation_Security", label="Day 6 �
  quiz("Knowledge check", "Four questions", [("Best defence against prompt injection…", ["delimiters", "permissions + approval", "longer prompt", "temperature 0"]), ("Unit tests for nodes need…", ["a live LLM", "no model", "LangSmith", "a database"]), ("A regression gate compares…", ["score vs baseline", "latency", "tokens", "authors"]), ("Repair loops must be…", ["unbounded", "bounded", "async", "streamed"])], "Answers: B, B, A, B."),
  recap("Recap", "What you can now do", ["Trace runs locally and with LangSmith", "Unit-test nodes, integration-test flows", "Score agents with eval datasets and gates", "Validate and repair model output", "Apply least privilege against injection"], "Day 7: the capstone —\nresearch & intelligence\nsystem", "Preparation: bring your questions; read the capstone brief."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 20 slides, one main lab; prompt injection moves to the optional track. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ dict(_S[0], title="Testing &\nEvaluation", notes="Today: prove the lab assistant still gives the right answer after a change. That is what makes a scientific workflow reproducible."),
+ dict(_S[1], qs=_S[1]["qs"][:2] + [("Async speeds up a sweep when the runs are mostly…", ["computing", "waiting", "plotting", "failing"])]),
+ *_K(3, 4, 7, 9, 10, 11, 13, 15, 19, 21),
+ concept("Security", "One rule to keep: least privilege", [("Give each tool only the access it needs.", "c"), ("A fitting tool should not be able to delete data.", "r"), ("Dangerous steps go through human approval (Day 3).", "g"), ("More on prompt injection: optional track.", "a")],
+         notes="The full injection-defence lab (07) is in docs/OPTIONAL_TRACK.md."),
+ code("Main lab", "Scientific evaluators: known answers, units, uncertainty", "09_evaluate_decay_assistant.py:evaluators",
+      [("Each evaluator checks one thing.", "c"), ("within_3_sigma compares with the TRUE half-life.", "g"), ("Format checks alone would miss wrong science.", "r")], notes="Synthetic data makes the true answer known, so the science itself is testable."),
+ code("Main lab", "A regression gate against a stored baseline", "09_evaluate_decay_assistant.py:gate",
+      [("The baseline is a file in the repo.", "c"), ("A change that lowers the score fails.", "r"), ("Raise the baseline only with a justified change.", "a")], notes="Show decay_baseline.json and its note."),
+ out("Run it", "The gate catches a one-line background bug", "python 09_evaluate_decay_assistant.py", "09_evaluate_decay_assistant.txt",
+     [("Good build: 0.983, gate passes.", "g"), ("Background per second instead of per bin: 0.833, gate fails.", "r"), ("Units and uncertainty stayed perfect: the science broke.", "a")], "Ask: which single evaluator caught the bug, and why did the others not?"),
+ lab("Main lab · 75 min", "Test and evaluate the lab assistant", ["Write three unit tests for the fit node on synthetic data", "Run 09_evaluate_decay_assistant.py", "Break the background subtraction and watch the gate", "Add three cases and one evaluator of your own"],
+     ["labs/09_evaluate_decay_assistant.py", "labs/decay_baseline.json"], ["pytest day_06 -q passes", "The gate fails on the bug", "Your new cases are justified"],
+     "The support-ticket agent labs remain as demos; lab 08 (fix the agent) is optional practice."),
+ quiz("Check for understanding", "Three questions", [("Why test the fit on synthetic data?", ["speed", "the true answer is known", "it is required", "no reason"]),
+      ("Score rises from 0.80 to 0.93. Before trusting it…", ["ship it", "check the cases and evaluators did not change", "lower the baseline", "nothing"]), ("Why cap the repair loop?", ["style", "an invalid model could loop forever", "speed", "no reason"])], "Answers: B, B, B."),
+ concept("Capstone briefing", "Tomorrow: pick one of three options", [("1. Decay identifier: fit, identify, approve.", "c"), ("2. Literature plus calculation: add a computed section.", "b"), ("3. Extend the reference research system.", "g"), ("Teams of two or three; 5-minute demo.", "a")],
+         notes="Form teams now. Read day_07_capstone/README.md tonight."),
+ recap("Recap", "What you can now do", ["Unit-test a node and integration-test a graph", "Build an evaluation set with known answers", "Gate changes on a baseline score", "Validate structured output", "Read a trace to find a failing node"],
+       "Day 7: build and\ndemo your\ncapstone", "Preview: tomorrow you build and demo a scientific question assistant."),
+]

@@ -65,10 +65,14 @@ def dataset() -> list[dict]:
 
 
 # --8<-- [start:evaluators]
-def within_3_sigma(out, exp):   return exp["route"] != "fit" or decay.pull(out["result"]["half_life"], out["result"]["sigma"], exp["half_life"]) < 3
-def has_unit(out, exp):         return exp["route"] != "fit" or out["result"].get("unit") == "s"
-def has_uncertainty(out, exp):  return exp["route"] != "fit" or out["result"].get("sigma", 0) > 0
-def right_route(out, exp):      return out["route"] == exp["route"]
+def within_3_sigma(out, exp):
+    if exp["route"] != "fit": return True
+    r = out["result"]
+    return decay.pull(r["half_life"], r["sigma"], exp["half_life"]) < 3
+
+def has_unit(out, exp):        return exp["route"] != "fit" or out["result"].get("unit") == "s"
+def has_uncertainty(out, exp): return exp["route"] != "fit" or out["result"].get("sigma", 0) > 0
+def right_route(out, exp):     return out["route"] == exp["route"]
 EVALUATORS = [within_3_sigma, has_unit, has_uncertainty, right_route]
 # --8<-- [end:evaluators]
 

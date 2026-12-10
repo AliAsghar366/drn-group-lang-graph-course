@@ -62,3 +62,32 @@ DAY = dict(n=3, dir="day_03", file="Persistence_Memory_HITL", label="Day 3 · Pe
  quiz("Knowledge check", "Four questions", [("thread_id identifies…", ["a user", "a conversation's checkpoints", "a node", "a model"]), ("Long-term memory across threads uses…", ["checkpointer", "Store", "reducer", "Send"]), ("interrupt() requires…", ["a checkpointer", "a Store", "streaming", "async"]), ("Where do side effects go?", ["before interrupt", "after interrupt", "anywhere", "in edges"])], "Answers: B, B, A, B."),
  recap("Recap", "What you can now do", ["Persist state with checkpointers and threads", "Time-travel and fork history", "Store long-term memory per user", "Pause for humans safely", "Recover from crashes"], "Day 4: tools, agents\nand multi-agent\nsystems", "Homework: the exercise and the quiz."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 20 slides, one main lab. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ *_K(1, 2, 3, 5, 7, 15, 16, 17, 20, 21, 24, 25),
+ code("Main lab", "One notebook on disk, one Store for calibration", "08_lab_notebook_signoff.py:build",
+      [("SqliteSaver: every step of every run saved to a file.", "c"), ("store=: facts shared by every run, like detector efficiency.", "g"), ("publish only follows an approval.", "a")],
+      notes="Reproducibility is a research need, not only a product feature. Every run is a thread; every step a checkpoint."),
+ code("Main lab", "Sign-off: pause, then publish in its own node", "08_lab_notebook_signoff.py:signoff",
+      [("interrupt() saves and returns the payload to the caller.", "c"), ("Nothing irreversible before the interrupt.", "r"), ("The side effect lives in publish, after approval.", "g")],
+      notes="Connect to the re-run rule: code before interrupt() runs again on resume."),
+ code("Main lab", "Replay a run from any checkpoint", "08_lab_notebook_signoff.py:replay",
+      [("History is newest first.", "c"), ("invoke(None, config) re-runs from that checkpoint.", "g"), ("Same data, same code, same answer.", "b")],
+      notes="This is the reproducibility payoff. The replay pauses at sign-off again, so nothing is published twice."),
+ out("Run it", "Approve, reject, replay", "python 08_lab_notebook_signoff.py", "08_lab_notebook_signoff.txt",
+     [("Only the approved run reaches the group table.", "g"), ("Replay reproduces the fit exactly.", "c"), ("The table is unchanged by the replay.", "b")], "Ask: what would happen if publish ran before interrupt()?"),
+ lab("Main lab · 75 min", "A lab notebook with sign-off", ["Run 08_lab_notebook_signoff.py", "Restart: rebuild the graph from the same .db file and resume", "Change the efficiency in the Store; which runs see it?", "Exercise 2: a drift warning at sign-off"],
+     ["labs/08_lab_notebook_signoff.py", "exercises/ex2_drift_warning.py"], ["pytest day_03 -q passes", "A rejected run publishes nothing", "Your warning works across two runs"],
+     "Crash recovery (lab 06) is an instructor demo; the approval assistant (lab 07) is optional practice."),
+ quiz("Check for understanding", "Three questions", [("Two students share one thread_id. What goes wrong?", ["nothing", "their runs mix in one history", "it crashes", "it is faster"]),
+      ("Code before interrupt() sends an email. On resume…", ["it is skipped", "it runs again", "it is queued", "nothing"]), ("Detector calibration belongs in…", ["the checkpointer", "the Store", "a global", "the CSV"])],
+      "Answers: B, B, B."),
+ challenge("Homework", "Warn when a result drifts", "At sign-off, show the last approved half-life from the Store and warn if the new one differs by more than 3 combined sigma.", "Write in publish, read in sign_off; namespace ('results', 'Ba-137m').", "day_03/exercises/ex2_drift_warning.py",
+      "Solution: instructor/solutions/ex2_drift_warning.py. The warning must work across threads, not only inside one."),
+ recap("Recap", "What you can now do", ["Save every step with a checkpointer", "Replay a run from its history", "Keep cross-run facts in a Store", "Pause for a human and resume safely", "Keep side effects after approval"],
+       "Day 4: tools and\nteams of agents", "Preview: tomorrow a model chooses which of your functions to call, and a reviewer hands work back."),
+]
