@@ -18,11 +18,6 @@ def test_reducer_requirement_and_custom_reducer():
     with pytest.raises(InvalidUpdateError): m.build(m.Plain).invoke({"notes": []})
     assert sorted(m.build(m.Unique).invoke({"notes": []})["notes"]) == ["alpha", "beta", "shared"]
 
-def test_command_routes_and_updates():
-    g = load("labs/03_command_handoff.py").graph
-    assert g.invoke({"amount": 1, "verdict": ""})["verdict"].endswith("approved automatically")
-    assert g.invoke({"amount": 999, "verdict": ""})["verdict"].endswith("sent to a human")
-
 def test_send_fanout_size_is_dynamic():
     g = load("labs/04_send_parallel.py").graph
     for n in (1, 4, 7):
@@ -52,3 +47,33 @@ def test_exercise_solution_no_results():
     s = load("instructor/solutions/ex1_no_results_branch.py")
     out = s.graph.invoke({"question": "unicorn farms", "sources": [], "findings": [], "rounds": 0, "report": ""})
     assert out["report"] == "No evidence found."
+
+def test_decay_comparison_loops_until_precise_and_picks_background_model():
+    m = load("labs/08_decay_model_comparison.py")
+    from common import decay
+    out = m.graph.invoke(m.start(*decay.read_csv(decay.RUN1)))
+    assert out["rounds"] == 2 and len(out["fits"]) == 6                    # 3 models x 2 rounds via the reducer
+    assert out["best"]["model"] == "background subtracted"
+    assert out["best"]["sigma_s"] / out["best"]["half_life_s"] <= m.TARGET
+    assert decay.pull(out["best"]["half_life_s"], out["best"]["sigma_s"], 153.1) < 2
+
+def test_decay_comparison_routes_poor_data_away_from_fitting():
+    m = load("labs/08_decay_model_comparison.py")
+    from common import decay
+    t, c = decay.read_csv(decay.RUN1)
+    out = m.graph.invoke(m.start(t[:6], c[:6]))
+    assert out["fits"] == [] and out["verdict"].startswith("too few")
+
+def test_decay_comparison_survives_flaky_solver_with_retry():
+    m = load("labs/08_decay_model_comparison.py")
+    from common import decay
+    m.CALLS["background subtracted"] = 0
+    out = m.graph.invoke(m.start(*decay.read_csv(decay.RUN1)))
+    assert sum(f["model"] == "background subtracted" for f in out["fits"]) == 2
+    assert m.CALLS["background subtracted"] == 4                           # each round: one failure, one retry
+
+def test_exercise_fourth_model_runs_in_every_round():
+    s = load("instructor/solutions/ex2_fourth_model.py")
+    from common import decay
+    out = s.graph.invoke(s.lab.start(*decay.read_csv(decay.RUN1)))
+    assert sum(f["model"] == "exp+background" for f in out["fits"]) == out["rounds"]

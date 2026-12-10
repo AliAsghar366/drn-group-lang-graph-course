@@ -1,4 +1,4 @@
-"""Day 2 · Lab 3 — Command: update state AND choose the next node from inside a node.  Run: python 03_command_handoff.py"""
+"""Day 4 · Lab 4a — Command: update state AND choose the next node in one return (moved here from Day 2).  Run: python 04a_command_basics.py"""
 from typing import Literal
 from typing_extensions import TypedDict
 from langgraph.graph import END, START, StateGraph

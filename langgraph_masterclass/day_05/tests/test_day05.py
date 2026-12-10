@@ -74,3 +74,22 @@ def test_exercise_solution_last_route():
         assert c.get("/threads/new/last", headers=H).status_code == 404
         c.post("/chat", json={"thread_id": "n", "message": "Hi, my name is Bo"}, headers=H)
         assert c.get("/threads/n/last", headers=H).json()["reply"].startswith("Nice to meet you")
+
+async def test_monte_carlo_sweep_runs_all_jobs_concurrently_with_progress():
+    import time
+    m = load("labs/07_monte_carlo_sweep.py")
+    n, seen, t0 = len(m.HALF_LIVES) * len(m.STRENGTHS), 0, time.perf_counter()
+    async for chunk in m.graph.astream({"results": [], "table": []}, stream_mode=["custom", "values"], version="v2"):
+        if chunk["type"] == "custom":
+            seen += 1
+        else:
+            final = chunk["data"]
+    assert seen == n and len(final["results"]) == n and len(final["table"]) == len(m.STRENGTHS)
+    assert time.perf_counter() - t0 < 0.5 * n * m.CLUSTER_WAIT_S
+
+def test_sweep_precision_improves_with_source_strength():
+    import asyncio, re
+    m = load("labs/07_monte_carlo_sweep.py")
+    final = asyncio.run(m.graph.ainvoke({"results": [], "table": []}))
+    precision = [float(re.search(r"precision ([\d.]+)%", row).group(1)) for row in final["table"]]
+    assert precision == sorted(precision, reverse=True)

@@ -47,3 +47,26 @@ DAY = dict(n=7, dir="day_07_capstone", file="Capstone", label="Day 7 · Capstone
  lab("Build · 90 min", "Extend the capstone and prepare your demo", ["Add one retrieval source OR one evaluator", "Add tests for your change", "Run evals; keep the gate green", "Prepare a 5-minute demo"], ["research_system/", "api/app.py", "evals/dataset.json", "tests/"], ["pytest passes", "Gate PASS", "Demo shows evidence vs analysis"], "Suggested extensions: a new source, a stricter verifier, a Slack-style notifier, a second approval level."),
  recap("Course recap", "Seven days, one system", ["Graphs, state, nodes and edges", "Routing, reducers, parallel work, loops", "Persistence, memory and human approval", "Tools, agents and teams", "Streaming, async and APIs", "Testing, evals and security"], "Next: your own\nproject. Keep the\ngate green.", "Thank the group. Point to the student handbook for next steps and further reading."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 14 slides; a science capstone option. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ dict(_S[0], title="Capstone:\nScience Assistant", notes="Today you build and demo. First a tour of the reference system, then three options to extend."),
+ concept("This week", "What you built, one idea a day", [("Day 1: a pipeline. Day 2: routing, parallel fits, loops.", "c"), ("Day 3: a lab notebook with sign-off and replay.", "b"), ("Day 4: an analyst with tools and a reviewer.", "g"), ("Day 5: a sweep with progress. Day 6: tests and a gate.", "a")],
+         notes="Ask each team which day's idea they will use most in their capstone."),
+ *_K(4, 5, 16, 12),
+ concept("Options", "Pick one of three capstone options", [("1. Decay identifier: science_option/decay_identifier.py.", "c"), ("2. Literature plus calculation: add a computed section to the reference system.", "b"), ("3. Extend the reference system: a source or an evaluator.", "g"), ("Every option keeps evidence, computation and analysis apart.", "a")],
+         notes="Option 1 is the gentlest start; option 3 suits students who prefer software engineering."),
+ out("Run it", "Option 1 starter: computed, evidence, analysis, approval", "python -m science_option.decay_identifier", "05_science_option.txt",
+     [("Our own calculation, kept apart.", "c"), ("Reference evidence with an id and a source.", "g"), ("Analysis that cites [e1].", "b")], "Show how a wrong background ends in insufficient_evidence instead of a guess (see the tests)."),
+ _S[21],
+ _S[23],
+ concept("Honest limits", "Say these in your demo", [("The grounding check is a heuristic, not proof of truth.", "r"), ("The models are scripted stand-ins unless you ran live mode.", "a"), ("Sources are recordings unless you ran live retrieval.", "a"), ("The quick fit is biased at low counts.", "c")],
+         notes="Marks go to honesty: claims must match what you actually ran."),
+ dict(_S[24], title="Build your capstone and prepare your demo", notes="100 minutes of building. Halfway check: every team runs pytest tests -q and shows it green."),
+ concept("Where next", "After the workshop", [("A summer school or an online course built on these labs.", "c"), ("Your own research problem as the running example.", "g"), ("Live models once the offline version is tested.", "b")],
+         notes="Collect feedback before people leave."),
+ _S[25],
+]

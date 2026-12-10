@@ -56,3 +56,30 @@ DAY = dict(n=5, dir="day_05", file="Streaming_Async_APIs", label="Day 5 · Strea
  quiz("Knowledge check", "Four questions", [("Cheapest mode for per-node diffs?", ["values", "updates", "debug", "checkpoints"]), ("Progress events outside state use…", ["get_stream_writer", "reducers", "Send", "interrupt"]), ("time.sleep in an async node…", ["is fine", "blocks the loop", "streams", "retries"]), ("Compile the graph…", ["per request", "once at startup", "per thread", "never"])], "Answers: B, A, B, B."),
  recap("Recap", "What you can now do", ["Stream state, tokens and custom events", "Overlap requests with async", "Serve a graph with auth, validation, timeouts", "Stream over SSE"], "Day 6: testing,\nevaluation and\nsecurity", "Homework: the exercise and the quiz."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 18 slides, one main lab; the web API moves to the optional track. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ dict(_S[0], title="Long Runs &\nParallel Sweeps", notes="Today: watch a long run as it happens, and run many experiments at once. Serving a graph over HTTP is now an optional track (docs/OPTIONAL_TRACK.md)."),
+ *_K(2, 3, 4, 5, 12, 13, 15, 16, 17, 18),
+ code("Main lab", "One sweep job: wait on the cluster, simulate, fit, report progress", "08_placeholder", notes=""),
+ code("Main lab", "Consume progress events while the sweep runs", "07_monte_carlo_sweep.py:stream",
+      [("Two modes at once: custom for progress, values for the result.", "c"), ("A real UI would move a progress bar here.", "g")], notes="Same v2 chunk shape as this morning: type, ns, data."),
+ out("Run it", "40 runs overlap, and precision grows with signal", "python 07_monte_carlo_sweep.py", "07_monte_carlo_sweep.txt",
+     [("All 40 progress events arrived.", "g"), ("Runs overlapped while they waited on the cluster.", "c"), ("Weak sources: the quick fit is biased (pull +1.7).", "r")], "Ask why the bias appears at low counts: the log of a small Poisson count is skewed."),
+ concept("Concept", "Async overlaps waiting, not computing", [("Waiting on a cluster, a disk or an API: async helps.", "g"), ("Heavy numpy on your laptop: async does not help.", "r"), ("For CPU work use vectorised numpy or several processes.", "c"), ("Measure; don't assume.", "a")],
+         notes="Many physics students will expect async to speed up their simulations. Show the numbers."),
+ lab("Main lab · 75 min", "A Monte Carlo sweep with live progress", ["Run 07_monte_carlo_sweep.py", "Change CLUSTER_WAIT_S and compare timings", "Add strengths 2 and 5 counts/s: what happens to the bias?", "Plot fitted vs true half-life with error bars"],
+     ["labs/07_monte_carlo_sweep.py"], ["pytest day_05 -q passes", "You can explain why the runs overlap", "You can explain the low-count bias"],
+     "The FastAPI service (lab 05) and its exercise are the optional web track."),
+ quiz("Check for understanding", "Three questions", [("Which stream mode shows only what each node changed?", ["values", "updates", "messages", "debug"]),
+      ("Your async sweep is no faster. First check…", ["the GPU", "for a blocking call like time.sleep", "the model", "the reducer"]), ("Async helps most when the work is…", ["CPU-heavy", "mostly waiting", "small", "numeric"])], "Answers: B, B, B."),
+ recap("Recap", "What you can now do", ["Choose a stream mode", "Report progress with get_stream_writer", "Run many graphs at once with gather", "Spot a blocking call in async code", "Run and summarise a parameter sweep"],
+       "Day 6: prove it\nstill works —\ntests and evals", "Preview: tomorrow we prove the assistant gives the right answer, and catch a bug before it ships."),
+]
+_i = next(i for i, s in enumerate(DAY["slides"]) if s.get("ref") == "08_placeholder")
+DAY["slides"][_i] = code("Main lab", "One sweep job: wait on the cluster, simulate, fit, report progress", "07_monte_carlo_sweep.py:run_one",
+      [("await: other runs proceed while this one waits.", "g"), ("write(...) sends progress to the caller, not into state.", "c"), ("Each run returns one result; a reducer collects them.", "b")],
+      notes="Same Send fan-out as Day 2, now with async nodes.")

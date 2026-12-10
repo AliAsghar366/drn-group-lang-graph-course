@@ -1,0 +1,7 @@
+progress events received : 40 of 40
+runs overlapped          : True  (one after another would take 2.0 s)
+   5 counts/s | mean pull +1.74 | within 2 sigma 50% | precision 6.3%
+  10 counts/s | mean pull +0.96 | within 2 sigma 88% | precision 3.8%
+  20 counts/s | mean pull +0.75 | within 2 sigma 100% | precision 2.4%
+  40 counts/s | mean pull +0.67 | within 2 sigma 100% | precision 1.7%
+  80 counts/s | mean pull -0.83 | within 2 sigma 88% | precision 1.1%

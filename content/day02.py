@@ -62,3 +62,30 @@ DAY = dict(n=2, dir="day_02", file="Control_Flow", label="Day 2 · Advanced Grap
  quiz("Knowledge check", "Four questions", [("Two parallel nodes write the same plain key. Result?", ["last wins", "InvalidUpdateError", "silently merged", "first wins"]), ("Send is used for…", ["retries", "run-time fan-out", "streaming", "memory"]), ("What stops a runaway loop?", ["Retry", "recursion_limit", "Reducer", "compile"]), ("Command(update, goto) does…", ["state + routing", "only state", "only routing", "retry"])], "Answers: B, B, B, A."),
  recap("Recap", "What you can now do", ["Route with conditional edges and path maps", "Merge parallel writes with reducers", "Hand off with Command; fan out with Send", "Bound loops and recover from failure"], "Day 3: persistence,\nmemory and\nhuman-in-the-loop", "Homework: finish the lab extension and the quiz."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 20 slides, one main lab; Command moved to Day 4. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ *_K(1, 2, 3, 4, 6, 8, 9, 10, 16, 17, 20, 22, 27),
+ code("Main lab", "Quality gate: one path for poor data, three workers for good data", "08_decay_model_comparison.py:gate",
+      [("Return a node name to route; return a list of Send to fan out.", "c"), ("Each Send carries its own small job.", "b"), ("Poor data never reaches the fitter.", "a")],
+      notes="This one function shows routing AND Send. Ask: what does the graph do with 6 bins?"),
+ code("Main lab", "Choose a model, then decide: stop or measure longer", "08_decay_model_comparison.py:choose",
+      [("The fits reducer kept every round; pick this round's.", "c"), ("Lowest reduced chi-squared wins.", "g"), ("Loop with a target AND a round limit.", "a")],
+      notes="Stress the two exits: precision target met, or MAX_ROUNDS used. Never only one."),
+ out("Run it", "Two rounds, three models each, one winner", "python 08_decay_model_comparison.py", "08_decay_model_comparison.txt",
+     [("Round 1 at 20 bins: 5.7 % precision, so it measures longer.", "a"), ("Ignoring the background biases the half-life upwards.", "r"), ("The retry hid a solver hiccup each round.", "g")],
+     "Ask: why is the 'no background' half-life always longer? (Background counts look like a slow decay.)", lines=(0, 9)),
+ lab("Main lab · 75 min", "Fit three models in parallel, keep the best", ["Run 08_decay_model_comparison.py and trace both rounds", "Remove the reducer on fits and read the error", "Set TARGET = 0.02: how many rounds now?", "Exercise 2: add a fourth, fitted-background model"],
+     ["labs/08_decay_model_comparison.py", "exercises/ex2_fourth_model.py"], ["pytest day_02 -q passes", "You can explain why fits needs a reducer", "Your fourth model appears in every round"],
+     "The old research-workflow lab stays in the repo as optional practice. Command (formerly lab 03) is now taught on Day 4."),
+ quiz("Check for understanding", "Three questions", [("Two parallel fit workers write 'fits'. What makes it safe?", ["RetryPolicy", "operator.add reducer", "path map", "Send"]),
+      ("Your loop never ends. What should you rely on?", ["recursion_limit only", "a stop condition plus a limit", "luck", "RetryPolicy"]), ("When use a fallback node instead of a retry?", ["never", "when the failure is not transient", "always", "for speed"])],
+      "Answers: B, B, B."),
+ challenge("Homework", "Add a fourth model", "Add 'exp+background' (common.decay.fit_exp_plus_background) to the parallel fits. Which model wins each round?", "One more Send from the gate; one more branch in the fit worker; no new edges.", "day_02/exercises/ex2_fourth_model.py",
+      "Discussion: the grid search ignores the uncertainty of the fitted background, so its sigma is too small."),
+ recap("Recap", "What you can now do", ["Route with conditional edges", "Fan out with Send and join with a reducer", "Loop with a stop condition and a limit", "Retry transient failures, fall back on permanent ones", "Compare models in parallel on real-looking data"],
+       "Day 3: memory,\nreplay and human\nsign-off", "Preview: tomorrow every run becomes a lab-notebook entry you can replay, and a human signs off before results are published."),
+]

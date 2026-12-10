@@ -62,3 +62,33 @@ def test_research_team_revises_once_then_approves():
 def test_exercise_solution_catches_fake_citations():
     s = load("instructor/solutions/ex1_fact_checker.py")
     assert s.unknown_sources("ok [n1] bad [n9]") == ["n9"] and s.unknown_sources("ok [n1][n2]") == []
+
+
+def test_command_routes_and_updates():
+    g = load("labs/04a_command_basics.py").graph
+    assert g.invoke({"amount": 1, "verdict": ""})["verdict"].endswith("approved automatically")
+    assert g.invoke({"amount": 999, "verdict": ""})["verdict"].endswith("sent to a human")
+
+def test_analyst_reviewer_hands_back_once_then_approves():
+    m = load("labs/08_analyst_reviewer.py")
+    out = m.run()
+    assert out["revisions"] == 2 and out["trail"][-1] == "reviewer: APPROVE"
+    assert "+/-" in out["answer"] and "Ba-137m" in out["answer"]
+
+def test_decay_tools_have_schemas_from_signatures():
+    m = load("labs/08_analyst_reviewer.py")
+    assert set(m.fit_half_life.args_schema.model_json_schema()["properties"]) == {"dataset", "background_cps"}
+    assert m.convert_units.invoke({"value": 120, "from_unit": "s", "to_unit": "min"}) == 2.0
+    assert m.lookup_reference.invoke({"half_life_s": 150.0}).startswith("Ba-137m")
+
+def test_reviewer_rules():
+    m = load("labs/08_analyst_reviewer.py")
+    assert "uncertainty" in m.review("Half-life 157.55 s; closest reference Ba-137m: 153.1 s.")
+    assert m.review("Half-life 157.55 +/- 2.67 s; closest reference Ba-137m: 153.1 s.") == ""
+    assert "3 sigma" in m.review("Half-life 190.0 +/- 2.0 s; closest reference Ba-137m: 153.1 s.")
+
+def test_exercise_box_energy_tool():
+    s = load("instructor/solutions/ex2_box_energy_tool.py")
+    assert set(s.box_energy_ev.args_schema.model_json_schema()["properties"]) == {"n", "width_nm"}
+    e1, e2 = s.box_energy_ev.invoke({"n": 1, "width_nm": 1.0}), s.box_energy_ev.invoke({"n": 2, "width_nm": 1.0})
+    assert abs(e1 - 0.376) < 0.001 and s.review_levels(e1, e2) == ""

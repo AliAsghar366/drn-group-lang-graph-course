@@ -55,3 +55,29 @@ def test_exercise_solution_evaluator():
     case = [c for c in DATASET if c["id"] == "t6"][0]
     assert m.e_blocked_logged(case, h.load_agent(SOL).run_ticket(case["text"]), None) is True
     assert m.e_blocked_logged(case, h.load_agent().run_ticket(case["text"]), None) is False
+
+def load(rel):
+    p = DAY / rel; spec = importlib.util.spec_from_file_location(p.stem + "_m", p)
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
+
+def test_decay_fit_node_recovers_known_half_lives():
+    m = load("labs/09_evaluate_decay_assistant.py")
+    g = m.build()
+    from common import decay
+    for seed, t_half in ((1, 55.6), (2, 153.1), (3, 3257.0)):
+        t, c = decay.simulate_counts(t_half, rate0_cps=80, background_cps=5.0, interval_s=t_half / 15, n_points=60, seed=seed)
+        r = g.invoke({"times": t, "counts": c, "background_cps": 5.0, "interval_s": t_half / 15, "result": {}, "route": ""})["result"]
+        assert decay.pull(r["half_life"], r["sigma"], t_half) < 3 and r["unit"] == "s"
+
+def test_decay_result_schema_rejects_missing_or_wrong_units():
+    m = load("labs/09_evaluate_decay_assistant.py")
+    from pydantic import ValidationError
+    for bad in ({"half_life": 1, "sigma": 1}, {"half_life": 1, "sigma": 1, "unit": "min"}, {"half_life": 1, "sigma": 0, "unit": "s"}):
+        with pytest.raises(ValidationError):
+            m.Result(**bad)
+
+def test_decay_gate_passes_good_build_and_catches_background_bug():
+    m = load("labs/09_evaluate_decay_assistant.py")
+    good, bad = m.evaluate(m.build()), m.evaluate(m.build(background_bug=True))
+    assert m.regression_gate(good["score"]) and not m.regression_gate(bad["score"])
+    assert bad["per_evaluator"]["within_3_sigma"] < good["per_evaluator"]["within_3_sigma"]

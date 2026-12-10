@@ -1,0 +1,5 @@
+update          : {'count': 2}
+merged          : {'count': 2, 'unit': 's'}
+measurement     : Ba-137m [406, 424, 393]
+net counts      : [376, 394, 363]
+time and counts : [(0, 406), (10, 424), (20, 393)]

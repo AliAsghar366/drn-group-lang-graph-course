@@ -6,6 +6,7 @@ langchain==1.5.2
 langchain-core==1.9.2
 langsmith==0.16.10
 pydantic==2.14.4
+numpy==2.5.5        # the decay labs (running science example)
 fastapi==0.165.2
 httpx==0.29.0
 uvicorn==0.54.0

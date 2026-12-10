@@ -96,3 +96,29 @@ DAY = dict(n=1, dir="day_01", file="Architecture_and_Foundations", label="Day 1 
  recap("Recap", "What you can now do", ["Explain chains vs graphs vs agent loops", "Define state with TypedDict or Pydantic", "Build, compile, run, stream and draw a graph", "Read a compile error and fix it", "Use MessagesState for conversations"],
    "Day 2: branching,\nreducers, parallel\nwork and loops", "Preview: tomorrow the graph learns to decide, split work in parallel, and stop itself. Homework: finish the exercise and quiz."),
 ]))
+
+
+# --- Teaching plan v2 (docs/TEACHING_PLAN.md): 20 slides, one main lab. Delete this block to restore the original deck. ---
+_S = flat(DAY["slides"])
+_K = lambda *ns: [_S[n - 1] for n in ns]
+DAY["slides"] = [
+ dict(_S[0], subtitle="A lab assistant you build in seven days — today: state, nodes and edges.",
+      notes="Welcome. All week we build one virtual lab assistant for radioactive-decay data; each day adds one LangGraph idea. Today: state, nodes and edges. No API key needed — every lab runs offline."),
+ *_K(2, 4, 5, 8, 10, 12, 13, 14, 16, 21, 24, 27, 33),
+ code("Main lab", "The lab assistant, version 1: two of its four nodes", "05_decay_pipeline.py:nodes[4:13]",
+      [("Each node returns only the keys it owns.", "c"), ("Poisson counting: the uncertainty on N counts is sqrt(N).", "g"), ("The same pattern as hello_graph, with real science.", "b")],
+      notes="Read the four nodes aloud. Ask: which keys does subtract_background change, and which does it leave alone?"),
+ out("Run it", "Load, subtract, summarise, report", "python 05_decay_pipeline.py", "05_decay_pipeline.txt",
+     [("stream(updates) shows the order the nodes ran.", "c"), ("The result has a value AND an uncertainty.", "g"), ("The full output also prints the Mermaid diagram.", "b")],
+     "Predict-then-run: ask for a guess of the rate from the first bin (406 counts in 10 s) before running.", lines=(0, 5)),
+ lab("Main lab · 75 min", "Build the decay pipeline", ["Run 05_decay_pipeline.py and read each node", "Draw the graph and match it to the code", "Break one edge on purpose and read the error", "Exercise 2: add an outlier_filter node"],
+     ["labs/05_decay_pipeline.py", "exercises/ex2_outlier_filter.py", "common/data/ba137m_glitch.csv"], ["pytest day_01 -q passes", "Your diagram shows outlier_filter", "The glitch bin at t = 70 s is dropped"],
+     "Pairs, rotate the driver every 15 minutes. Common blockers: venv not active, running from the wrong folder. The old chat lab and profanity filter are still in the repo as optional practice."),
+ quiz("Check for understanding", "Three questions", [("subtract_background returns {'net': [...]}. What happens to 'counts'?", ["deleted", "kept unchanged", "overwritten", "None"]),
+      ("An edge names a node you never added. When does it fail?", ["at invoke", "at compile()", "never", "at import"]), ("Why did the fresh conversation forget the name?", ["bug", "no memory between invokes", "model too small", "add_messages"])],
+      "Answers: B, B, B. Then ask pairs to sketch on paper: what graph would run the outlier filter only when the data is noisy? (Answered tomorrow with a conditional edge.)"),
+ challenge("Homework", "Add an outlier filter node", "Between load and subtract_background, drop any bin more than 5 sigma from the median of its neighbours. Run it on ba137m_glitch.csv.", "Return {'times', 'counts', 'dropped'}; rewire two edges; draw the graph.", "day_01/exercises/ex2_outlier_filter.py",
+      "Solution: instructor/solutions/ex2_outlier_filter.py. Discussion point: why the median and not the mean?"),
+ recap("Recap", "What you can now do", ["Explain script vs chain vs graph", "Define state with TypedDict or Pydantic", "Build, compile, run, stream and draw a graph", "Read a compile error and fix it", "Build the first version of the lab assistant"],
+       "Day 2: decide,\nwork in parallel,\nloop until good", "Preview: tomorrow the assistant checks data quality, fits three models at once, and keeps measuring until the half-life is precise enough."),
+]
